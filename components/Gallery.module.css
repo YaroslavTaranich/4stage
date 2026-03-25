@@ -1,9 +1,14 @@
 .section {
-  margin-top: 28px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--surface);
 }
 
 .title {
-  margin-bottom: 10px;
+  margin-bottom: 12px;
+  font-size: 28px;
 }
 
 .grid {
@@ -17,7 +22,7 @@
   aspect-ratio: 4 / 3;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #eee;
+  border: 1px solid #333844;
 }
 
 .image {
@@ -27,7 +32,18 @@
 .placeholderCard {
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  background: #f3f3f3;
-  border: 1px solid #eee;
+  background: #1f232d;
+  border: 1px solid #353947;
 }
 
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

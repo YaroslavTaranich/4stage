@@ -1,9 +1,14 @@
 .section {
-  margin-top: 34px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--surface);
 }
 
 .title {
   margin-bottom: 14px;
+  font-size: 28px;
 }
 
 .grid {
@@ -12,10 +17,10 @@
 }
 
 .card {
-  border: 1px solid #e5e5e5;
+  border: 1px solid #333844;
   border-radius: 12px;
   padding: 12px 14px;
-  background: #fff;
+  background: #1d2028;
 }
 
 .summary {
@@ -27,4 +32,3 @@
   margin-top: 10px;
   margin-bottom: 0;
 }
-

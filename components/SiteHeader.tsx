@@ -1,0 +1,31 @@
+import Link from "next/link";
+
+import styles from "./SiteHeader.module.css";
+
+export default function SiteHeader() {
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.brandLink} aria-label="На главную">
+          <div className={styles.logoSlot}>ЛОГО</div>
+        </Link>
+
+        <nav className={styles.nav}>
+          <Link href="/" className={styles.navLink}>
+            Главная
+          </Link>
+          <Link href="/arenda-zvuka-na-svadbu" className={styles.navLink}>
+            Звук
+          </Link>
+          <Link href="/arenda-sveta-na-svadbu" className={styles.navLink}>
+            Свет
+          </Link>
+        </nav>
+
+        <a href="tel:+70000000000" className={styles.phoneSlot}>
+          +7 (___) ___-__-__
+        </a>
+      </div>
+    </header>
+  );
+}

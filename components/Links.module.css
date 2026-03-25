@@ -1,9 +1,14 @@
 .section {
-  margin-top: 26px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--surface);
 }
 
 .title {
   margin-bottom: 14px;
+  font-size: 28px;
 }
 
 .container {
@@ -14,10 +19,10 @@
 
 .link {
   text-decoration: none;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #3b3f4d;
   border-radius: 999px;
-  padding: 8px 12px;
-  background: #fff;
-  color: #111;
+  padding: 8px 13px;
+  background: #1e2129;
+  color: var(--text);
+  font-weight: 600;
 }
-
