@@ -12,6 +12,7 @@ import {
   type SEOContentBlock,
   type SEOPage,
 } from "lib/api";
+import { createJsonLd } from "lib/schema";
 
 function normalizeSiteUrl(url: string): string {
   return url.replace(/\/+$/, "");
@@ -66,6 +67,8 @@ export default async function Page({
 }: {
   params: { slug: string };
 }) {
+  const siteUrl = getRequiredEnv("SITE_URL");
+
   let page: SEOPage;
   try {
     page = await getSeoPageBySlug(params.slug);
@@ -82,6 +85,8 @@ export default async function Page({
     []) as Array<string | { slug: string; title?: string }>;
 
   const bottomCta = page.bottom_cta ?? null;
+  const canonical = getCanonical(siteUrl, params.slug);
+  const jsonLd = createJsonLd(page, canonical);
 
   return (
     <main
@@ -160,7 +165,14 @@ export default async function Page({
 
       <FAQ items={page.faq ?? []} />
       <Links related={relatedPages} />
+
+      {jsonLd.map((item, idx) => (
+        <script
+          key={idx}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+        />
+      ))}
     </main>
   );
 }
-

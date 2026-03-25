@@ -19,8 +19,7 @@ export default function Gallery({
   variant,
 }: GalleryProps) {
   // In MVP data model, "zvuk|svet|scena" can come from any of these fields.
-  // We keep the caller contract minimal: `getGalleryImages()` only needs a single string.
-  const images = getGalleryImages(category ?? "");
+  const images = getGalleryImages(category ?? context ?? variant ?? "");
 
   return (
     <section className={styles.section}>
@@ -59,4 +58,3 @@ export default function Gallery({
 }
 
 export type { SEOGalleryBlock };
-
