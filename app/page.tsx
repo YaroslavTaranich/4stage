@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import CTAForm from "components/CTAForm";
+
 import styles from "./page.module.css";
 
 export default function HomePage() {
@@ -65,6 +67,22 @@ export default function HomePage() {
               команду.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section className={styles.block}>
+        <h2 className={styles.blockTitle}>Рассчитать смету</h2>
+        <p className={styles.lead}>
+          Опишите мероприятие максимально подробно, и мы подготовим предложение по оборудованию и
+          стоимости.
+        </p>
+        <div style={{ marginTop: 14 }}>
+          <CTAForm
+            page="home"
+            intent="estimate"
+            title="Заявка на расчет"
+            expanded
+          />
         </div>
       </section>
     </main>

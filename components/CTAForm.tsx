@@ -3,6 +3,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import Button from "components/ui/Button";
+import Field from "components/ui/Field";
+import Input from "components/ui/Input";
+import Textarea from "components/ui/Textarea";
+
 import styles from "./CTAForm.module.css";
 
 type CTAFormProps = {
@@ -10,36 +15,61 @@ type CTAFormProps = {
   intent?: string;
   title?: string;
   variant?: string;
+  expanded?: boolean;
 };
 
 export default function CTAForm({
   page,
   intent,
   title,
+  expanded = false,
 }: CTAFormProps) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [message, setMessage] = useState("");
+  const [equipment, setEquipment] = useState("");
+  const [date, setDate] = useState("");
+  const [venue, setVenue] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "success">(
     "idle"
   );
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    phone?: string;
+    message?: string;
+  }>({});
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
+    setFormError(null);
+    setFieldErrors({});
 
     const normalizedPhone = phone.replace(/[^\d+]/g, "");
-    if (!name.trim()) {
-      setError("Введите имя.");
-      return;
+    const nextFieldErrors: {
+      name?: string;
+      phone?: string;
+      message?: string;
+    } = {};
+
+    if (!name.trim()) nextFieldErrors.name = "Введите имя";
+    if (!normalizedPhone.trim()) nextFieldErrors.phone = "Введите телефон";
+    if (expanded && !message.trim()) {
+      nextFieldErrors.message = "Опишите мероприятие";
     }
-    if (!normalizedPhone.trim()) {
-      setError("Введите телефон.");
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors);
       return;
     }
 
     setStatus("submitting");
     try {
+      const equipmentList = equipment
+        .split(/[\n,]/g)
+        .map((item) => item.trim())
+        .filter(Boolean);
+
       const res = await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -48,12 +78,16 @@ export default function CTAForm({
           phone: normalizedPhone,
           page,
           intent: intent ?? "estimate",
+          message: message.trim() || undefined,
+          equipment: equipmentList.length ? equipmentList : undefined,
+          date: date || undefined,
+          venue: venue.trim() || undefined,
         }),
       });
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        setError(text || "Не удалось отправить заявку. Попробуйте позже.");
+        setFormError(text || "Не удалось отправить заявку. Попробуйте позже.");
         setStatus("idle");
         return;
       }
@@ -61,8 +95,12 @@ export default function CTAForm({
       setStatus("success");
       setName("");
       setPhone("");
+      setMessage("");
+      setEquipment("");
+      setDate("");
+      setVenue("");
     } catch (err) {
-      setError(
+      setFormError(
         err instanceof Error ? err.message : "Не удалось отправить заявку."
       );
       setStatus("idle");
@@ -82,56 +120,89 @@ export default function CTAForm({
       ) : (
         <form onSubmit={onSubmit}>
           <div className={styles.formGrid}>
-            <div className={styles.field}>
-              <label>
-                <span className={styles.labelHint}>
-                  Имя
-                </span>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Например, Иван"
-                  autoComplete="name"
-                  required
-                  className={styles.input}
-                />
-              </label>
-            </div>
+            <Field label="Имя" required error={fieldErrors.name}>
+              <Input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Например, Иван"
+                autoComplete="name"
+                required
+                aria-invalid={fieldErrors.name ? "true" : "false"}
+              />
+            </Field>
 
-            <div className={styles.field}>
-              <label>
-                <span className={styles.labelHint}>
-                  Телефон
-                </span>
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+7 999 123-45-67"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  required
-                  className={styles.input}
-                />
-              </label>
-            </div>
+            <Field label="Телефон" required error={fieldErrors.phone}>
+              <Input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+7 999 123-45-67"
+                autoComplete="tel"
+                inputMode="tel"
+                required
+                aria-invalid={fieldErrors.phone ? "true" : "false"}
+              />
+            </Field>
 
-            {error ? (
+            {expanded ? (
+              <>
+                <Field
+                  label="Описание мероприятия"
+                  required
+                  error={fieldErrors.message}
+                >
+                  <Textarea
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Дата, формат, количество гостей, тайминг, задачи по звуку/свету"
+                    required
+                    rows={5}
+                    aria-invalid={fieldErrors.message ? "true" : "false"}
+                  />
+                </Field>
+
+                <Field label="Пожелания по оборудованию">
+                  <Textarea
+                    value={equipment}
+                    onChange={(e) => setEquipment(e.target.value)}
+                    placeholder="Например: 2 беспроводных микрофона, сабвуфер, 6 LED-приборов"
+                    rows={3}
+                  />
+                </Field>
+
+                <div className={styles.rowTwo}>
+                  <Field label="Дата мероприятия">
+                    <Input
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                      type="date"
+                    />
+                  </Field>
+                  <Field label="Площадка">
+                    <Input
+                      value={venue}
+                      onChange={(e) => setVenue(e.target.value)}
+                      placeholder="Название площадки или ссылка"
+                    />
+                  </Field>
+                </div>
+              </>
+            ) : null}
+
+            {formError ? (
               <p role="alert" className={styles.error}>
-                {error}
+                {formError}
               </p>
             ) : null}
 
-            <button
+            <Button
               type="submit"
               disabled={status === "submitting"}
-              className={styles.submitButton}
             >
               {status === "submitting" ? "Отправляем..." : "Оставить заявку"}
-            </button>
+            </Button>
           </div>
         </form>
       )}
     </section>
   );
 }
-

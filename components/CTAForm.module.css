@@ -20,25 +20,10 @@
   gap: 12px;
 }
 
-.field {
+.rowTwo {
   display: grid;
-  gap: 6px;
-}
-
-.labelHint {
-  display: block;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.input {
-  width: 100%;
-  height: 44px;
-  padding: 0 13px;
-  border-radius: 10px;
-  border: 1px solid #3a3f4d;
-  background: #12141a;
-  color: var(--text);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .error {
@@ -47,16 +32,8 @@
   font-size: 14px;
 }
 
-.submitButton {
-  height: 46px;
-  border-radius: 10px;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.submitButton:disabled {
-  cursor: not-allowed;
+@media (max-width: 780px) {
+  .rowTwo {
+    grid-template-columns: 1fr;
+  }
 }

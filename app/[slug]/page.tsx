@@ -14,6 +14,8 @@ import {
 } from "lib/api";
 import { createJsonLd } from "lib/schema";
 
+import styles from "./page.module.css";
+
 function normalizeSiteUrl(url: string): string {
   return url.replace(/\/+$/, "");
 }
@@ -89,16 +91,16 @@ export default async function Page({
   const jsonLd = createJsonLd(page, canonical);
 
   return (
-    <main
-      style={{
-        maxWidth: 980,
-        margin: "0 auto",
-        padding: "26px 16px 60px",
-      }}
-    >
-      <h1 style={{ margin: "0 0 14px" }}>
-        {page.meta?.h1 ?? page.meta?.title ?? page.slug}
-      </h1>
+    <main className={styles.root}>
+      <section className={styles.hero}>
+        <span className={styles.eyebrow}>Технический продакшн</span>
+        <h1 className={styles.title}>
+          {page.meta?.h1 ?? page.meta?.title ?? page.slug}
+        </h1>
+        {page.meta?.description ? (
+          <p className={styles.subtitle}>{page.meta.description}</p>
+        ) : null}
+      </section>
 
       {contentBlocks.map((block, idx) => {
         switch (block.type) {
@@ -164,7 +166,18 @@ export default async function Page({
       ) : null}
 
       <FAQ items={page.faq ?? []} />
+
+      <section style={{ marginTop: 34 }}>
+        <CTAForm
+          page={params.slug}
+          intent="estimate"
+          title="Подробная заявка на расчет"
+          expanded
+        />
+      </section>
+
       <Links related={relatedPages} />
+
 
       {jsonLd.map((item, idx) => (
         <script

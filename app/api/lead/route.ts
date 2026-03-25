@@ -5,6 +5,8 @@ type LeadPayload = {
   phone: string;
   page: string;
   intent?: string;
+  message?: string;
+  equipment?: string[] | string;
   date?: string;
   venue?: string;
 };
@@ -29,12 +31,24 @@ function normalizeLeadPayload(raw: unknown): LeadPayload | null {
   const phone = typeof obj.phone === "string" ? obj.phone.trim() : "";
   const page = typeof obj.page === "string" ? obj.page.trim() : "";
   const intent = typeof obj.intent === "string" ? obj.intent.trim() : undefined;
+  const message = typeof obj.message === "string" ? obj.message.trim() : undefined;
+  const equipment = Array.isArray(obj.equipment)
+    ? obj.equipment
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(Boolean)
+    : typeof obj.equipment === "string"
+      ? obj.equipment
+          .split(/[\n,]/g)
+          .map((item) => item.trim())
+          .filter(Boolean)
+      : [];
   const date = typeof obj.date === "string" ? obj.date.trim() : undefined;
   const venue = typeof obj.venue === "string" ? obj.venue.trim() : undefined;
 
   if (!name || !phone || !page) return null;
 
-  return { name, phone, page, intent, date, venue };
+  return { name, phone, page, intent, message, equipment, date, venue };
 }
 
 export async function POST(req: Request) {
@@ -47,7 +61,9 @@ export async function POST(req: Request) {
 
   const payload = normalizeLeadPayload(payloadRaw);
   if (!payload) {
-    return badRequest("Ожидается JSON: { name, phone, page, intent?, date?, venue? }.");
+    return badRequest(
+      "Ожидается JSON: { name, phone, page, intent?, message?, equipment?, date?, venue? }."
+    );
   }
 
   let endpoint: string;
@@ -64,9 +80,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 
-  const message = [
-    `Лид с сайта: ${payload.name}, ${payload.phone}, page=${payload.page}, intent=${payload.intent ?? "estimate"}`,
-  ].join("\n");
+  const lines = [
+    payload.message || "Новая заявка с сайта",
+    `Имя: ${payload.name}`,
+    `Телефон: ${payload.phone}`,
+    `Страница: ${payload.page}`,
+    `Тип запроса: ${payload.intent ?? "estimate"}`,
+  ];
+  const message = lines.join("\n");
 
   // Match external /api/estimate contract exactly.
   const externalBody: {
@@ -77,8 +98,8 @@ export async function POST(req: Request) {
     contact: string;
   } = {
     message,
-    equipment: [],
-    contact: payload.phone,
+    equipment: Array.isArray(payload.equipment) ? payload.equipment : [],
+    contact: `${payload.name}, ${payload.phone}`,
   };
 
   if (payload.date) externalBody.date = payload.date;
