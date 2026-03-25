@@ -1,0 +1,33 @@
+.section {
+  margin-top: 28px;
+}
+
+.title {
+  margin-bottom: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.imageCard {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #eee;
+}
+
+.image {
+  object-fit: cover;
+}
+
+.placeholderCard {
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: #f3f3f3;
+  border: 1px solid #eee;
+}
+

@@ -1,0 +1,59 @@
+.wrapper {
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+.title {
+  margin-top: 0;
+}
+
+.successText {
+  margin-bottom: 0;
+}
+
+.formGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.labelHint {
+  display: block;
+  font-size: 14px;
+  color: #444;
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #e5e5e5;
+}
+
+.error {
+  margin: 0;
+  color: #b00020;
+  font-size: 14px;
+}
+
+.submitButton {
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitButton:disabled {
+  cursor: not-allowed;
+}
+
