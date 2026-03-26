@@ -105,6 +105,8 @@ export async function POST(req: Request) {
   if (payload.date) externalBody.date = payload.date;
   if (payload.venue) externalBody.venue = payload.venue;
 
+
+  console.log(externalBody);
   let externalRes: Response;
   try {
     externalRes = await fetch(endpoint, {

@@ -1,9 +1,7 @@
-import Image from "next/image";
-
 import type { SEOGalleryBlock } from "lib/api";
 import { getGalleryImages } from "lib/images";
 
-import styles from "./Gallery.module.css";
+import GalleryClient from "./GalleryClient";
 
 type GalleryProps = {
   category?: string;
@@ -20,41 +18,9 @@ export default function Gallery({
 }: GalleryProps) {
   // In MVP data model, "zvuk|svet|scena" can come from any of these fields.
   const images = getGalleryImages(category ?? context ?? variant ?? "");
+  const normalizedImages = images.map((img) => ({ url: img.url, title: img.title }));
 
-  return (
-    <section className={styles.section}>
-      {title ? <h2 className={styles.title}>{title}</h2> : null}
-
-      <div className={styles.grid}>
-        {images.length ? (
-          images.map((img, idx) => (
-            <div
-              key={`${img.url}-${idx}`}
-              className={styles.imageCard}
-            >
-              <Image
-                src={img.url}
-                alt={img.title}
-                fill
-                sizes="(max-width: 980px) 100vw, 320px"
-                className={styles.image}
-                loading="lazy"
-              />
-            </div>
-          ))
-        ) : (
-          // Placeholder grid keeps SSG route stable even if assets are not wired yet.
-          Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className={styles.placeholderCard}
-              aria-hidden="true"
-            />
-          ))
-        )}
-      </div>
-    </section>
-  );
+  return <GalleryClient title={title} images={normalizedImages} />;
 }
 
 export type { SEOGalleryBlock };
