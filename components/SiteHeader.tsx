@@ -24,11 +24,14 @@ export default function SiteHeader() {
           <Link href="/" className={styles.navLink}>
             Главная
           </Link>
-          <Link href="/arenda-zvuka-na-svadbu" className={styles.navLink}>
+          <Link href="/arenda-zvuka" className={styles.navLink}>
             Звук
           </Link>
-          <Link href="/arenda-sveta-na-svadbu" className={styles.navLink}>
+          <Link href="/arenda-sveta" className={styles.navLink}>
             Свет
+          </Link>
+          <Link href="/arenda-sceny" className={styles.navLink}>
+            Сцена
           </Link>
         </nav>
 

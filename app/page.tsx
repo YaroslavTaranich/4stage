@@ -15,11 +15,14 @@ export default function HomePage() {
           Работаем прозрачно, быстро отвечаем и подбираем решение под бюджет площадки.
         </p>
         <div className={styles.heroActions}>
-          <Link href="/arenda-zvuka-na-svadbu" className={styles.primaryBtn}>
+          <Link href="/arenda-zvuka" className={styles.primaryBtn}>
             Аренда звука
           </Link>
-          <Link href="/arenda-sveta-na-svadbu" className={styles.secondaryBtn}>
+          <Link href="/arenda-sveta" className={styles.secondaryBtn}>
             Аренда света
+          </Link>
+          <Link href="/arenda-sceny" className={styles.secondaryBtn}>
+            Аренда сцены
           </Link>
         </div>
       </section>
