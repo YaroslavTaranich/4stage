@@ -22,17 +22,19 @@
 }
 
 .logoSlot {
-  min-width: 92px;
-  height: 38px;
-  border: 1px dashed #4a4f5e;
-  border-radius: 12px;
+  min-width: 160px;
+  height: 42px;
   display: grid;
-  place-items: center;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: #d8dde8;
-  background: #1c1f27;
-  font-weight: 700;
+  align-items: center;
+  justify-items: start;
+  background: transparent;
+  padding: 0;
+}
+
+.logoImage {
+  width: auto;
+  height: 42px;
+  display: block;
 }
 
 .nav {

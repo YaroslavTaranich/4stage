@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import styles from "./SiteHeader.module.css";
@@ -7,7 +8,16 @@ export default function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.brandLink} aria-label="На главную">
-          <div className={styles.logoSlot}>ЛОГО</div>
+          <div className={styles.logoSlot}>
+            <Image
+              src="/logo_new.png"
+              alt="4stage"
+              width={152}
+              height={38}
+              className={styles.logoImage}
+              priority
+            />
+          </div>
         </Link>
 
         <nav className={styles.nav}>
