@@ -121,8 +121,8 @@ export async function getSeoPages(): Promise<SEOAPIResponse> {
     res = await fetch(endpoint, {
       method: "GET",
       headers: { Accept: "application/json" },
-      // SSG build-time fetching should be stable across builds.
-      cache: "force-cache",
+      // Request fresh data while keeping the route compatible with static generation.
+      cache: "no-cache",
     });
   } catch (err) {
     const cause =
@@ -160,4 +160,3 @@ export async function getSeoPageBySlug(slug: string): Promise<SEOPage> {
 
   return page;
 }
-
