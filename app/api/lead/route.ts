@@ -80,28 +80,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 
-  const lines = [
-    payload.message || "Новая заявка с сайта",
-    `Имя: ${payload.name}`,
-    `Телефон: ${payload.phone}`,
-    `Страница: ${payload.page}`,
-    `Тип запроса: ${payload.intent ?? "estimate"}`,
-  ];
-  const message = lines.join("\n");
-
-  // Match external /api/estimate contract exactly.
+  // Match external API contract: keep fields split, do not pack into message.
   const externalBody: {
-    message: string;
-    equipment: string[];
+    message?: string;
+    name: string;
+    phone: string;
+    page: string;
+    intent: string;
+    equipment?: string[];
     date?: string;
     venue?: string;
-    contact: string;
   } = {
-    message,
-    equipment: Array.isArray(payload.equipment) ? payload.equipment : [],
-    contact: `${payload.name}, ${payload.phone}`,
+    message: payload.message?.trim() || undefined,
+    name: payload.name,
+    phone: payload.phone,
+    page: payload.page,
+    intent: payload.intent ?? "estimate",
   };
 
+  if (Array.isArray(payload.equipment) && payload.equipment.length) {
+    externalBody.equipment = payload.equipment;
+  }
   if (payload.date) externalBody.date = payload.date;
   if (payload.venue) externalBody.venue = payload.venue;
 
