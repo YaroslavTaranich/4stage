@@ -7,9 +7,11 @@ import Gallery from "components/Gallery";
 import Links from "components/Links";
 import Section from "components/Section";
 import {
+  getLinksMap,
   getSeoPageBySlug,
   getSeoPages,
   type SEOContentBlock,
+  type RelatedPagesItem,
   type SEOPage,
 } from "lib/api";
 import { createJsonLd } from "lib/schema";
@@ -80,11 +82,23 @@ export default async function Page({
 
   const contentBlocks = page.content ?? [];
 
-  const relatedPages: Array<
-    string | { slug: string; title?: string }
-  > = (page.links?.relatedPages ??
-    page.relatedPages ??
-    []) as Array<string | { slug: string; title?: string }>;
+  let relatedPages: RelatedPagesItem[] = [];
+  try {
+    const linksMap = await getLinksMap();
+    const fromLinksApi = linksMap[params.slug] ?? [];
+    if (fromLinksApi.length) {
+      relatedPages = fromLinksApi;
+    } else {
+      relatedPages = (page.links?.relatedPages ??
+        page.relatedPages ??
+        []) as RelatedPagesItem[];
+    }
+  } catch {
+    // Fallback to legacy in-page related links if /api/links is unavailable.
+    relatedPages = (page.links?.relatedPages ??
+      page.relatedPages ??
+      []) as RelatedPagesItem[];
+  }
 
   const bottomCta = page.bottom_cta ?? null;
   const canonical = getCanonical(siteUrl, params.slug);

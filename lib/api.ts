@@ -62,6 +62,18 @@ export interface SEOPage extends Record<string, unknown> {
   schema?: Record<string, unknown>;
 }
 
+export interface APILinkItem {
+  slug: string;
+  title?: string;
+}
+
+export interface APILinksEntry {
+  slug: string;
+  related: APILinkItem[];
+}
+
+export type RelatedPagesItem = string | { slug: string; title?: string };
+
 function getRequiredEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -100,6 +112,34 @@ function parseSeoAPIResponse(raw: unknown): SEOAPIResponse {
   });
 
   return { pages };
+}
+
+function parseLinksResponse(raw: unknown): APILinksEntry[] {
+  if (!Array.isArray(raw)) {
+    throw new Error(`Unexpected /api/links response shape. Expected an array.`);
+  }
+
+  return raw
+    .map((item): APILinksEntry | null => {
+      if (!item || typeof item !== "object") return null;
+      const obj = item as { slug?: unknown; related?: unknown };
+      if (typeof obj.slug !== "string" || !Array.isArray(obj.related)) return null;
+
+      const related = obj.related
+        .map((r): APILinkItem | null => {
+          if (!r || typeof r !== "object") return null;
+          const rel = r as { slug?: unknown; title?: unknown };
+          if (typeof rel.slug !== "string") return null;
+          return {
+            slug: rel.slug,
+            title: typeof rel.title === "string" ? rel.title : undefined,
+          };
+        })
+        .filter((r): r is APILinkItem => r !== null);
+
+      return { slug: obj.slug, related };
+    })
+    .filter((entry): entry is APILinksEntry => entry !== null);
 }
 
 export async function getSeoPages(): Promise<SEOAPIResponse> {
@@ -148,6 +188,57 @@ export async function getSeoPages(): Promise<SEOAPIResponse> {
 
   const json = (await res.json()) as unknown;
   return parseSeoAPIResponse(json);
+}
+
+export async function getLinksMap(): Promise<Record<string, APILinkItem[]>> {
+  const baseUrl = getRequiredEnv("EXTERNAL_API_BASE_URL");
+
+  let endpoint: string;
+  try {
+    endpoint = new URL("/api/links", baseUrl).toString();
+  } catch {
+    throw new Error(
+      `Invalid EXTERNAL_API_BASE_URL value: "${baseUrl}". ` +
+        `It must include protocol (e.g. "https://example.com").`
+    );
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(endpoint, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-cache",
+    });
+  } catch (err) {
+    const cause =
+      err instanceof Error
+        ? err.cause
+        : // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (err as any)?.cause;
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `Network error while fetching links from "${endpoint}". ` +
+        `Message: ${msg}` +
+        (cause ? ` Cause: ${String(cause)}` : "")
+    );
+  }
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(
+      `Failed to fetch links: ${res.status} ${res.statusText}` +
+        (body ? ` - ${body}` : "")
+    );
+  }
+
+  const json = (await res.json()) as unknown;
+  const parsed = parseLinksResponse(json);
+
+  return parsed.reduce<Record<string, APILinkItem[]>>((acc, entry) => {
+    acc[entry.slug] = entry.related;
+    return acc;
+  }, {});
 }
 
 export async function getSeoPageBySlug(slug: string): Promise<SEOPage> {
