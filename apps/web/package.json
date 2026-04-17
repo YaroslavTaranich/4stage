@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "lint": "eslint --config ../../.eslintrc.cjs --ignore-path ../../.eslintignore \"./**/*.{ts,tsx}\""
   },
   "dependencies": {
     "body-scroll-lock": "^3.1.2",

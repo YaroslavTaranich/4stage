@@ -22,9 +22,9 @@ export default function Gallery({
   const fallbackImages = getGalleryImages(category ?? context ?? variant ?? "");
   const normalizedImages = hasCmsImages
     ? images.map((img) => ({
-        url: img.url,
-        title: img.title ?? img.alt ?? "Галерея",
-      }))
+      url: img.url,
+      title: img.title ?? img.alt ?? "Галерея",
+    }))
     : fallbackImages.map((img) => ({ url: img.url, title: img.title }));
 
   return <GalleryClient title={title} images={normalizedImages} />;

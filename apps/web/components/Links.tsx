@@ -37,4 +37,3 @@ export default function Links({ related }: LinksProps) {
     </section>
   );
 }
-

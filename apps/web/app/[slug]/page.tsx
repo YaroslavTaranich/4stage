@@ -130,78 +130,78 @@ export default async function Page({
       {contentBlocks.map((block, idx) => {
         switch (block.type) {
           case "section":
-            {
-              const b = block as Extract<SEOContentBlock, { type: "section" }>;
-              const h2 = typeof b.h2 === "string" ? b.h2 : undefined;
-              const paragraphs = Array.isArray(b.paragraphs)
-                ? b.paragraphs.filter(
-                    (p): p is string => typeof p === "string"
-                  )
-                : [];
-              return <Section key={idx} h2={h2} paragraphs={paragraphs} />;
-            }
+          {
+            const b = block as Extract<SEOContentBlock, { type: "section" }>;
+            const h2 = typeof b.h2 === "string" ? b.h2 : undefined;
+            const paragraphs = Array.isArray(b.paragraphs)
+              ? b.paragraphs.filter(
+                (p): p is string => typeof p === "string"
+              )
+              : [];
+            return <Section key={idx} h2={h2} paragraphs={paragraphs} />;
+          }
           case "gallery":
-            {
-              const b = block as Extract<SEOContentBlock, { type: "gallery" }>;
-              const title = typeof b.title === "string" ? b.title : undefined;
-              const category =
+          {
+            const b = block as Extract<SEOContentBlock, { type: "gallery" }>;
+            const title = typeof b.title === "string" ? b.title : undefined;
+            const category =
                 typeof b.category === "string" ? b.category : undefined;
-              const context =
+            const context =
                 typeof b.context === "string" ? b.context : undefined;
-              const variant =
+            const variant =
                 typeof b.variant === "string" ? b.variant : undefined;
-              const images = Array.isArray(b.images)
-                ? b.images
-                    .filter(
-                      (
-                        image
-                      ): image is {
-                        url: string;
-                        alt?: string;
-                        title?: string;
-                      } =>
-                        Boolean(
-                          image &&
+            const images = Array.isArray(b.images)
+              ? b.images
+                .filter(
+                  (
+                    image
+                  ): image is {
+                    url: string;
+                    alt?: string;
+                    title?: string;
+                  } =>
+                    Boolean(
+                      image &&
                             typeof image === "object" &&
                             typeof image.url === "string"
-                        )
                     )
-                    .map((image) => ({
-                      url: image.url,
-                      alt:
+                )
+                .map((image) => ({
+                  url: image.url,
+                  alt:
                         typeof image.alt === "string" ? image.alt : undefined,
-                      title:
+                  title:
                         typeof image.title === "string"
                           ? image.title
                           : undefined,
-                    }))
-                : [];
-              return (
-                <Gallery
-                  key={idx}
-                  title={title}
-                  category={category}
-                  context={context}
-                  variant={variant}
-                  images={images}
-                />
-              );
-            }
+                }))
+              : [];
+            return (
+              <Gallery
+                key={idx}
+                title={title}
+                category={category}
+                context={context}
+                variant={variant}
+                images={images}
+              />
+            );
+          }
           case "cta":
-            {
-              const b = block as Extract<SEOContentBlock, { type: "cta" }>;
-              return (
-                <section style={{ marginTop: 34 }} key={idx}>
-                  <CTAForm
-                    page={slug}
-                    intent={b.intent ?? "estimate"}
-                    title={b.title ?? "Получить консультацию"}
-                    variant={b.variant}
-                    expanded={isExtendedForm(b.formVariant, b.variant)}
-                  />
-                </section>
-              );
-            }
+          {
+            const b = block as Extract<SEOContentBlock, { type: "cta" }>;
+            return (
+              <section style={{ marginTop: 34 }} key={idx}>
+                <CTAForm
+                  page={slug}
+                  intent={b.intent ?? "estimate"}
+                  title={b.title ?? "Получить консультацию"}
+                  variant={b.variant}
+                  expanded={isExtendedForm(b.formVariant, b.variant)}
+                />
+              </section>
+            );
+          }
           default:
             return null;
         }
@@ -222,7 +222,6 @@ export default async function Page({
       <FAQ items={page.faq ?? []} />
 
       <Links related={relatedPages} />
-
 
       {jsonLd.map((item, idx) => (
         <script

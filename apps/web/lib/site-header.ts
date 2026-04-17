@@ -1,4 +1,4 @@
-import 'server-only'
+import "server-only";
 
 interface SiteHeaderMenuItem {
   label: string
@@ -15,101 +15,101 @@ export interface SiteHeaderConfig {
   phoneHref: string
 }
 
-type Obj = Record<string, unknown>
+type Obj = Record<string, unknown>;
 
 const DEFAULT_SITE_HEADER: SiteHeaderConfig = {
-  logoUrl: '/logo_new.png',
-  logoAlt: '4stage',
+  logoUrl: "/logo_new.png",
+  logoAlt: "4stage",
   logoWidth: 152,
   logoHeight: 38,
   menuItems: [
-    { label: 'Главная', href: '/' },
-    { label: 'Звук', href: '/arenda-zvuka' },
-    { label: 'Свет', href: '/arenda-sveta' },
-    { label: 'Сцена', href: '/arenda-sceny' },
+    { label: "Главная", href: "/" },
+    { label: "Звук", href: "/arenda-zvuka" },
+    { label: "Свет", href: "/arenda-sveta" },
+    { label: "Сцена", href: "/arenda-sceny" },
   ],
-  phoneText: '+7 (___) ___-__-__',
-  phoneHref: 'tel:+70000000000',
-}
+  phoneText: "+7 (___) ___-__-__",
+  phoneHref: "tel:+70000000000",
+};
 
 function asObj(value: unknown): Obj | null {
-  if (!value || typeof value !== 'object') return null
-  return value as Obj
+  if (!value || typeof value !== "object") return null;
+  return value as Obj;
 }
 
 function asString(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
 function asPositiveNumber(value: unknown): number | undefined {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return undefined
-  return Math.round(value)
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return undefined;
+  return Math.round(value);
 }
 
 function getPayloadBaseUrl(): string {
-  const value = process.env.PAYLOAD_URL?.trim()
+  const value = process.env.PAYLOAD_URL?.trim();
   if (!value) {
-    throw new Error('Missing required environment variable: PAYLOAD_URL')
+    throw new Error("Missing required environment variable: PAYLOAD_URL");
   }
-  return value
+  return value;
 }
 
 function toAbsoluteUrl(url: string, baseUrl: string): string {
-  if (/^https?:\/\//i.test(url)) return url
+  if (/^https?:\/\//i.test(url)) return url;
 
   try {
-    return new URL(url, baseUrl).toString()
+    return new URL(url, baseUrl).toString();
   } catch {
-    return url
+    return url;
   }
 }
 
 function mapMenuItems(raw: unknown): SiteHeaderMenuItem[] {
-  if (!Array.isArray(raw)) return []
+  if (!Array.isArray(raw)) return [];
 
   return raw
     .map((item) => asObj(item))
     .map((item): SiteHeaderMenuItem | null => {
-      const customLabel = asString(item?.label)
-      const page = asObj(item?.page)
-      const slug = asString(page?.slug)
-      const pageTitle = asString(page?.title)
-      if (!slug) return null
+      const customLabel = asString(item?.label);
+      const page = asObj(item?.page);
+      const slug = asString(page?.slug);
+      const pageTitle = asString(page?.title);
+      if (!slug) return null;
 
-      const normalizedSlug = slug.replace(/^\/+/, '')
-      const href = normalizedSlug ? `/${normalizedSlug}` : '/'
-      const label = customLabel ?? pageTitle ?? slug
-      if (!label) return null
+      const normalizedSlug = slug.replace(/^\/+/, "");
+      const href = normalizedSlug ? `/${normalizedSlug}` : "/";
+      const label = customLabel ?? pageTitle ?? slug;
+      if (!label) return null;
 
-      return { label, href }
+      return { label, href };
     })
-    .filter((item): item is SiteHeaderMenuItem => item !== null)
+    .filter((item): item is SiteHeaderMenuItem => item !== null);
 }
 
 async function fetchSiteHeaderFromCMS(): Promise<SiteHeaderConfig> {
-  const baseUrl = getPayloadBaseUrl()
-  const token = process.env.PAYLOAD_API_TOKEN?.trim()
-  const endpoint = new URL('/api/globals/site-header?depth=2', baseUrl).toString()
+  const baseUrl = getPayloadBaseUrl();
+  const token = process.env.PAYLOAD_API_TOKEN?.trim();
+  const endpoint = new URL("/api/globals/site-header?depth=2", baseUrl).toString();
 
   const response = await fetch(endpoint, {
-    method: 'GET',
+    method: "GET",
     headers: {
-      Accept: 'application/json',
+      Accept: "application/json",
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
     next: { revalidate: 60 },
-  })
+  });
 
   if (!response.ok) {
-    throw new Error(`Failed to load site-header global: ${response.status} ${response.statusText}`)
+    throw new Error(`Failed to load site-header global: ${response.status} ${response.statusText}`);
   }
 
-  const raw = (await response.json()) as unknown
-  const data = asObj(raw)
-  const logo = asObj(data?.logo)
-  const cmsLogoUrl = asString(logo?.url)
+  const raw = (await response.json()) as unknown;
+  const data = asObj(raw);
+  const logo = asObj(data?.logo);
+  const cmsLogoUrl = asString(logo?.url);
 
-  const mappedMenuItems = mapMenuItems(data?.menuItems)
+  const mappedMenuItems = mapMenuItems(data?.menuItems);
 
   return {
     logoUrl: cmsLogoUrl ? toAbsoluteUrl(cmsLogoUrl, baseUrl) : DEFAULT_SITE_HEADER.logoUrl,
@@ -119,13 +119,13 @@ async function fetchSiteHeaderFromCMS(): Promise<SiteHeaderConfig> {
     menuItems: mappedMenuItems.length ? mappedMenuItems : DEFAULT_SITE_HEADER.menuItems,
     phoneText: asString(data?.phoneText) ?? DEFAULT_SITE_HEADER.phoneText,
     phoneHref: asString(data?.phoneHref) ?? DEFAULT_SITE_HEADER.phoneHref,
-  }
+  };
 }
 
 export async function getSiteHeaderConfig(): Promise<SiteHeaderConfig> {
   try {
-    return await fetchSiteHeaderFromCMS()
+    return await fetchSiteHeaderFromCMS();
   } catch {
-    return DEFAULT_SITE_HEADER
+    return DEFAULT_SITE_HEADER;
   }
 }

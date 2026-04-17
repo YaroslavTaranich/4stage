@@ -28,7 +28,7 @@ export default function GalleryClient({ title, images }: GalleryClientProps) {
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [settleOffsetX, setSettleOffsetX] = useState(0);
-  const [isSettling, setIsSettling] = useState(false);
+  const [, setIsSettling] = useState(false);
   const lightboxInnerRef = useRef<HTMLDivElement | null>(null);
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -66,11 +66,9 @@ export default function GalleryClient({ title, images }: GalleryClientProps) {
     };
   }, [activeIndex]);
 
-  useEffect(() => {
-    return () => {
-      if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-      clearAllBodyScrollLocks();
-    };
+  useEffect(() => () => {
+    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
+    clearAllBodyScrollLocks();
   }, []);
 
   function animateSettle(fromX: number) {

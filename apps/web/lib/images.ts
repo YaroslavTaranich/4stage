@@ -77,4 +77,3 @@ export function getGalleryImages(type: string): GalleryImage[] {
   // Type mismatch => return contents of all folders.
   return ALL_TYPES.flatMap((t) => imagesFromFolder(t));
 }
-

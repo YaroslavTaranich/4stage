@@ -29,7 +29,7 @@ export default async function SiteHeader() {
 
         <nav className={styles.nav}>
           {config.menuItems.map((item) =>
-            isExternalLink(item.href) ? (
+            (isExternalLink(item.href) ? (
               <a key={`${item.label}:${item.href}`} href={item.href} className={styles.navLink}>
                 {item.label}
               </a>
@@ -37,7 +37,7 @@ export default async function SiteHeader() {
               <Link key={`${item.label}:${item.href}`} href={item.href} className={styles.navLink}>
                 {item.label}
               </Link>
-            )
+            ))
           )}
         </nav>
 

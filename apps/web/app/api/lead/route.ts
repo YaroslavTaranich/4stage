@@ -34,14 +34,14 @@ function normalizeLeadPayload(raw: unknown): LeadPayload | null {
   const message = typeof obj.message === "string" ? obj.message.trim() : undefined;
   const equipment = Array.isArray(obj.equipment)
     ? obj.equipment
-        .filter((item): item is string => typeof item === "string")
-        .map((item) => item.trim())
-        .filter(Boolean)
+      .filter((item): item is string => typeof item === "string")
+      .map((item) => item.trim())
+      .filter(Boolean)
     : typeof obj.equipment === "string"
       ? obj.equipment
-          .split(/[\n,]/g)
-          .map((item) => item.trim())
-          .filter(Boolean)
+        .split(/[\n,]/g)
+        .map((item) => item.trim())
+        .filter(Boolean)
       : [];
   const date = typeof obj.date === "string" ? obj.date.trim() : undefined;
   const venue = typeof obj.venue === "string" ? obj.venue.trim() : undefined;
@@ -103,7 +103,6 @@ export async function POST(req: Request) {
   }
   if (payload.date) externalBody.date = payload.date;
   if (payload.venue) externalBody.venue = payload.venue;
-
 
   console.log(externalBody);
   let externalRes: Response;

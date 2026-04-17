@@ -11,9 +11,27 @@
     "dev:web": "yarn workspace @4stage/web dev",
     "build:web": "yarn workspace @4stage/web build",
     "start:web": "yarn workspace @4stage/web start",
+    "lint": "eslint --config .eslintrc.cjs --ignore-path .eslintignore \"apps/**/*.{ts,tsx}\"",
+    "lint:fix": "yarn lint --fix",
+    "lint:web": "eslint --config .eslintrc.cjs --ignore-path .eslintignore \"apps/web/**/*.{ts,tsx}\"",
+    "lint:cms": "eslint --config .eslintrc.cjs --ignore-path .eslintignore \"apps/cms/**/*.{ts,tsx}\"",
     "dev:cms": "yarn workspace @4stage/cms dev",
     "build:cms": "yarn workspace @4stage/cms build",
     "cms:up": "docker compose --env-file .env.cms -f docker-compose.cms.yml up -d",
     "cms:down": "docker compose --env-file .env.cms -f docker-compose.cms.yml down"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.5",
+    "@typescript-eslint/eslint-plugin": "7.18.0",
+    "@typescript-eslint/parser": "7.18.0",
+    "eslint": "8.57.0",
+    "eslint-config-airbnb": "^19.0.4",
+    "eslint-config-airbnb-typescript": "^18.0.0",
+    "eslint-config-next": "^16.2.4",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1"
   }
 }
