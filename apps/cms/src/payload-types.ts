@@ -89,8 +89,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-header': SiteHeader;
+  };
+  globalsSelect: {
+    'site-header': SiteHeaderSelect<false> | SiteHeaderSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -486,6 +490,60 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-header".
+ */
+export interface SiteHeader {
+  id: number;
+  logo?: (number | null) | Media;
+  /**
+   * Logo width in px (example: 152)
+   */
+  logoWidth?: number | null;
+  /**
+   * Logo height in px (example: 38)
+   */
+  logoHeight?: number | null;
+  menuItems?:
+    | {
+        /**
+         * Optional menu label override. If empty, page title will be used.
+         */
+        label?: string | null;
+        page: number | Page;
+        id?: string | null;
+      }[]
+    | null;
+  phoneText?: string | null;
+  /**
+   * Example: tel:+70000000000
+   */
+  phoneHref?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-header_select".
+ */
+export interface SiteHeaderSelect<T extends boolean = true> {
+  logo?: T;
+  logoWidth?: T;
+  logoHeight?: T;
+  menuItems?:
+    | T
+    | {
+        label?: T;
+        page?: T;
+        id?: T;
+      };
+  phoneText?: T;
+  phoneHref?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

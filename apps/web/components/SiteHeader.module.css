@@ -23,7 +23,7 @@
 
 .logoSlot {
   min-width: 160px;
-  height: 42px;
+  min-height: 42px;
   display: grid;
   align-items: center;
   justify-items: start;
@@ -33,7 +33,7 @@
 
 .logoImage {
   width: auto;
-  height: 42px;
+  height: auto;
   display: block;
 }
 
