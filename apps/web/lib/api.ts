@@ -36,6 +36,7 @@ export interface SEOCTABlock extends Record<string, unknown> {
   intent?: string
   title?: string
   variant?: string
+  formVariant?: 'short' | 'extended'
 }
 
 export interface SEOFAQItem extends Record<string, unknown> {
@@ -91,6 +92,12 @@ function asObj(value: unknown): Obj | null {
 
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+function asFormVariant(value: unknown): 'short' | 'extended' | undefined {
+  const raw = asString(value)?.toLowerCase()
+  if (raw === 'short' || raw === 'extended') return raw
+  return undefined
 }
 
 async function fetchJson(endpoint: string, init?: RequestInit): Promise<unknown> {
@@ -189,6 +196,7 @@ function mapPayloadBlock(raw: unknown, payloadBaseUrl: string): SEOContentBlock 
       intent: asString(obj.intent),
       title: asString(obj.title),
       variant: asString(obj.variant),
+      formVariant: asFormVariant(obj.formVariant),
     }
   }
 
@@ -245,6 +253,7 @@ function parsePayloadPagesResponse(raw: unknown, payloadBaseUrl: string): SEOAPI
               title: asString(bottomCtaObj.title),
               intent: asString(bottomCtaObj.intent),
               variant: asString(bottomCtaObj.variant),
+              formVariant: asFormVariant(bottomCtaObj.formVariant),
             }
           : null,
         faq: mapPayloadFaq(doc.faq),

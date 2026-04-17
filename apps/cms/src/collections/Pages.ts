@@ -15,6 +15,19 @@ const ctaFields: CollectionConfig['fields'] = [
   { name: 'title', type: 'text' },
   { name: 'intent', type: 'text' },
   { name: 'variant', type: 'text' },
+  {
+    name: 'formVariant',
+    type: 'select',
+    required: false,
+    defaultValue: 'short',
+    options: [
+      { label: 'Короткая', value: 'short' },
+      { label: 'Расширенная', value: 'extended' },
+    ],
+    admin: {
+      description: 'Вариант формы заявки для CTA-блока',
+    },
+  },
 ]
 
 export const Pages: CollectionConfig = {

@@ -33,6 +33,15 @@ function getCanonical(siteUrl: string, slug: string): string {
   return `${base}/${encodeURIComponent(slug)}`;
 }
 
+function isExtendedForm(
+  formVariant: string | undefined,
+  legacyVariant: string | undefined
+): boolean {
+  if (formVariant === "extended") return true;
+  if (formVariant === "short") return false;
+  return legacyVariant === "expanded" || legacyVariant === "extended";
+}
+
 export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
@@ -188,6 +197,7 @@ export default async function Page({
                     intent={b.intent ?? "estimate"}
                     title={b.title ?? "Получить консультацию"}
                     variant={b.variant}
+                    expanded={isExtendedForm(b.formVariant, b.variant)}
                   />
                 </section>
               );
@@ -204,20 +214,12 @@ export default async function Page({
             intent={bottomCta.intent ?? "estimate"}
             title={bottomCta.title ?? "Получить консультацию"}
             variant={bottomCta.variant}
+            expanded={isExtendedForm(bottomCta.formVariant, bottomCta.variant)}
           />
         </section>
       ) : null}
 
       <FAQ items={page.faq ?? []} />
-
-      <section style={{ marginTop: 34 }}>
-        <CTAForm
-          page={slug}
-          intent="estimate"
-          title="Подробная заявка на расчет"
-          expanded
-        />
-      </section>
 
       <Links related={relatedPages} />
 
