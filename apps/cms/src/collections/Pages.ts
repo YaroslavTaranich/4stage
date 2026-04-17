@@ -1,0 +1,102 @@
+import type { CollectionConfig } from 'payload'
+
+const seoFields: CollectionConfig['fields'] = [
+  { name: 'metaTitle', type: 'text' },
+  { name: 'metaDescription', type: 'textarea' },
+  { name: 'h1', type: 'text' },
+  { name: 'ogTitle', type: 'text' },
+  { name: 'ogDescription', type: 'textarea' },
+  { name: 'canonicalUrl', type: 'text' },
+  { name: 'robots', type: 'text' },
+  { name: 'schema', type: 'json' },
+]
+
+const ctaFields: CollectionConfig['fields'] = [
+  { name: 'title', type: 'text' },
+  { name: 'intent', type: 'text' },
+  { name: 'variant', type: 'text' },
+]
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', 'updatedAt'],
+  },
+  versions: {
+    drafts: true,
+  },
+  access: {
+    read: () => true,
+  },
+  fields: [
+    { name: 'title', type: 'text', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+    },
+    {
+      name: 'seo',
+      type: 'group',
+      fields: seoFields,
+    },
+    {
+      name: 'layout',
+      type: 'blocks',
+      blocks: [
+        {
+          slug: 'section',
+          fields: [
+            { name: 'h2', type: 'text' },
+            {
+              name: 'paragraphs',
+              type: 'array',
+              fields: [{ name: 'text', type: 'textarea', required: true }],
+            },
+          ],
+        },
+        {
+          slug: 'gallery',
+          fields: [
+            { name: 'title', type: 'text' },
+            { name: 'category', type: 'text' },
+            { name: 'context', type: 'text' },
+            { name: 'variant', type: 'text' },
+            {
+              name: 'images',
+              type: 'relationship',
+              relationTo: 'media',
+              hasMany: true,
+            },
+          ],
+        },
+        {
+          slug: 'cta',
+          fields: ctaFields,
+        },
+      ],
+    },
+    {
+      name: 'bottomCta',
+      type: 'group',
+      fields: ctaFields,
+    },
+    {
+      name: 'faq',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', required: true },
+        { name: 'answer', type: 'textarea', required: true },
+      ],
+    },
+    {
+      name: 'relatedPages',
+      type: 'relationship',
+      relationTo: 'pages',
+      hasMany: true,
+    },
+  ],
+}

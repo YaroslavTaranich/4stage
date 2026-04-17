@@ -1,23 +1,19 @@
 {
-  "name": "4stage",
-  "version": "0.1.0",
+  "name": "4stage-monorepo",
   "private": true,
+  "packageManager": "yarn@1.22.22",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
-  },
-  "dependencies": {
-    "body-scroll-lock": "^3.1.2",
-    "next": "14.2.5",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
-  },
-  "devDependencies": {
-    "@types/body-scroll-lock": "^3.1.2",
-    "@types/node": "^25.5.0",
-    "@types/react": "18.2.66",
-    "@types/react-dom": "18.2.22",
-    "typescript": "5.4.5"
+    "dev": "yarn dev:web",
+    "dev:web": "yarn workspace @4stage/web dev",
+    "build:web": "yarn workspace @4stage/web build",
+    "start:web": "yarn workspace @4stage/web start",
+    "dev:cms": "yarn workspace @4stage/cms dev",
+    "build:cms": "yarn workspace @4stage/cms build",
+    "cms:up": "docker compose --env-file .env.cms -f docker-compose.cms.yml up -d",
+    "cms:down": "docker compose --env-file .env.cms -f docker-compose.cms.yml down"
   }
 }
