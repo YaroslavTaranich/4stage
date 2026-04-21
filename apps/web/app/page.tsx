@@ -1,93 +1,104 @@
 import Link from "next/link";
 
 import CTAForm from "components/CTAForm";
+import Gallery from "components/Gallery";
+import { getHomePageData } from "lib/home-page";
 
 import styles from "./page.module.css";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const homePage = await getHomePageData();
+
   return (
     <main className={styles.root}>
-      <section className={styles.hero}>
-        <span className={styles.eyebrow}>Технический продакшн</span>
-        <h1 className={styles.title}>4STAGE - оборудование и команда для мероприятий</h1>
-        <p className={styles.subtitle}>
-          Помогаем провести событие без технических сбоев: звук, свет и сцена под ключ.
-          Работаем прозрачно, быстро отвечаем и подбираем решение под бюджет площадки.
-        </p>
-        <div className={styles.heroActions}>
-          <Link href="/arenda-zvuka" className={styles.primaryBtn}>
-            Аренда звука
-          </Link>
-          <Link href="/arenda-sveta" className={styles.secondaryBtn}>
-            Аренда света
-          </Link>
-          <Link href="/arenda-sceny" className={styles.secondaryBtn}>
-            Аренда сцены
-          </Link>
-        </div>
-      </section>
+      {homePage.blocks.map((block, idx) => {
+        if (block.type === "hero") {
+          return (
+            <section key={`hero-${idx}`} className={styles.hero}>
+              {block.eyebrow ? <span className={styles.eyebrow}>{block.eyebrow}</span> : null}
+              <h1 className={styles.title}>{block.title}</h1>
+              {block.description ? <p className={styles.subtitle}>{block.description}</p> : null}
+              {block.actions.length ? (
+                <div className={styles.heroActions}>
+                  {block.actions.map((action) => (
+                    <Link
+                      key={`${action.href}-${action.label}`}
+                      href={action.href}
+                      className={action.style === "primary" ? styles.primaryBtn : styles.secondaryBtn}
+                    >
+                      {action.label}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          );
+        }
 
-      <section className={styles.stats}>
-        <article className={styles.statCard}>
-          <div className={styles.statValue}>10+ лет</div>
-          <p className={styles.statText}>Работы на площадках Москвы и области</p>
-        </article>
-        <article className={styles.statCard}>
-          <div className={styles.statValue}>300+</div>
-          <p className={styles.statText}>Мероприятий в год: свадьбы, корпоративы, концерты</p>
-        </article>
-        <article className={styles.statCard}>
-          <div className={styles.statValue}>24/7</div>
-          <p className={styles.statText}>Поддержка менеджера до и во время события</p>
-        </article>
-      </section>
+        if (block.type === "gallery") {
+          return (
+            <Gallery
+              key={`gallery-${idx}`}
+              title={block.title}
+              category={block.category}
+              context={block.context}
+              variant={block.variant}
+              images={block.images}
+            />
+          );
+        }
 
-      <section className={styles.block}>
-        <h2 className={styles.blockTitle}>Чем мы занимаемся</h2>
-        <p className={styles.lead}>
-          4STAGE обеспечивает полный технический блок мероприятия: от первичной консультации до
-          демонтажа после финала программы.
-        </p>
-        <div className={styles.grid}>
-          <article className={styles.card}>
-            <h3 className={styles.cardTitle}>Звук</h3>
-            <p>
-              Акустические системы, микрофоны, пульты и настройка под формат события и акустику
-              площадки.
-            </p>
-          </article>
-          <article className={styles.card}>
-            <h3 className={styles.cardTitle}>Свет</h3>
-            <p>
-              Световые сцены для церемонии, банкета и шоу-программы: от архитектурной подсветки до
-              динамических эффектов.
-            </p>
-          </article>
-          <article className={styles.card}>
-            <h3 className={styles.cardTitle}>Продакшн</h3>
-            <p>
-              Доставка, монтаж, техподдержка на площадке и аккуратный демонтаж без нагрузки на вашу
-              команду.
-            </p>
-          </article>
-        </div>
-      </section>
+        if (block.type === "cta") {
+          return (
+            <section key={`cta-${idx}`} className={styles.block}>
+              {block.title ? <h2 className={styles.blockTitle}>{block.title}</h2> : null}
+              {block.description ? <p className={styles.lead}>{block.description}</p> : null}
+              <div style={{ marginTop: 14 }}>
+                <CTAForm
+                  page="home"
+                  intent={block.intent ?? "estimate"}
+                  title={block.title ?? "Заявка"}
+                  expanded={block.formVariant === "extended"}
+                />
+              </div>
+            </section>
+          );
+        }
 
-      <section className={styles.block}>
-        <h2 className={styles.blockTitle}>Рассчитать смету</h2>
-        <p className={styles.lead}>
-          Опишите мероприятие максимально подробно, и мы подготовим предложение по оборудованию и
-          стоимости.
-        </p>
-        <div style={{ marginTop: 14 }}>
-          <CTAForm
-            page="home"
-            intent="estimate"
-            title="Заявка на расчет"
-            expanded
-          />
-        </div>
-      </section>
+        if (block.type === "services") {
+          return (
+            <section key={`services-${idx}`} className={styles.block}>
+              <h2 className={styles.blockTitle}>{block.title}</h2>
+              {block.description ? <p className={styles.lead}>{block.description}</p> : null}
+              {block.items.length ? (
+                <div className={styles.grid}>
+                  {block.items.map((item) => (
+                    <article key={`${item.title}-${item.text.slice(0, 20)}`} className={styles.card}>
+                      <h3 className={styles.cardTitle}>{item.title}</h3>
+                      <p>{item.text}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : null}
+            </section>
+          );
+        }
+
+        if (block.type === "stats") {
+          return (
+            <section key={`stats-${idx}`} className={styles.stats}>
+              {block.items.map((item) => (
+                <article key={`${item.value}-${item.text.slice(0, 20)}`} className={styles.statCard}>
+                  <div className={styles.statValue}>{item.value}</div>
+                  <p className={styles.statText}>{item.text}</p>
+                </article>
+              ))}
+            </section>
+          );
+        }
+
+        return null;
+      })}
     </main>
   );
 }
