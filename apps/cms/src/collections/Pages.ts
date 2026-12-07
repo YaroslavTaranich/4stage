@@ -1,4 +1,6 @@
-import { APIError, type CollectionConfig } from "payload";
+import {
+  APIError, type CollectionConfig, type PayloadRequest, type RelationshipField,
+} from "payload";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
@@ -93,9 +95,18 @@ export const Pages: CollectionConfig = {
       type: "relationship",
       relationTo: "pages",
       index: true,
+      // Payload accepts null for an unset relationship but omits it from DefaultValue.
+      defaultValue: (({ req }: { req: PayloadRequest }) => {
+        const createPath = `${req.payload.config.routes.admin}/collections/pages/create`;
+        const parent = req.query?.parent;
+        if (req.pathname !== createPath || typeof parent !== "string" || !/^[1-9]\d*$/.test(parent)) {
+          return null;
+        }
+        const id = Number(parent);
+        return Number.isSafeInteger(id) ? id : null;
+      }) as RelationshipField["defaultValue"],
       admin: {
         description: "Пустое поле размещает страницу под главной.",
-        components: { beforeInput: ["./components/PrefillPageParent#PrefillPageParent"] },
       },
     },
     {

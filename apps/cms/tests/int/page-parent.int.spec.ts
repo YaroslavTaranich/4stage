@@ -1,25 +1,9 @@
 import type { ListViewServerProps, PayloadRequest } from "payload";
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Pages } from "../../src/collections/Pages";
 import { PageTree } from "../../src/components/PageTree";
-import { PrefillPageParent } from "../../src/components/PrefillPageParent";
-
-const form = vi.hoisted(() => ({
-  useDocumentInfo: vi.fn(),
-  useField: vi.fn(),
-  useSearchParams: vi.fn(),
-}));
-
-vi.mock("@payloadcms/ui", () => ({
-  useDocumentInfo: form.useDocumentInfo,
-  useField: form.useField,
-}));
-
-vi.mock("next/navigation", () => ({ useSearchParams: form.useSearchParams }));
 
 function changeParent(parent: number | null, ancestors: Record<number, number | null>) {
   const findByID = vi.fn(async ({ id }: { id: number }) => (
@@ -89,32 +73,29 @@ describe("Page tree", () => {
 });
 
 describe("Child creation form", () => {
-  const formElement = createElement(PrefillPageParent, { path: "parent" });
-
-  beforeEach(() => { vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); });
-  afterEach(() => { vi.unstubAllGlobals(); });
+  function defaultParent(pathname: string, parent?: string) {
+    const field = Pages.fields.find((item) => "name" in item && item.name === "parent");
+    const defaultValue = field && "defaultValue" in field && field.defaultValue;
+    if (typeof defaultValue !== "function") throw new Error("Missing parent field default");
+    const req = {
+      pathname,
+      query: parent ? { parent } : {},
+      payload: { config: { routes: { admin: "/admin" } } },
+    } as unknown as PayloadRequest;
+    return defaultValue({ req, user: null });
+  }
 
   it("uses the parent from the creation link", () => {
-    const setValue = vi.fn();
-    form.useDocumentInfo.mockReturnValue({});
-    form.useField.mockReturnValue({ value: null, setValue });
-    form.useSearchParams.mockReturnValue(new URLSearchParams("parent=2"));
-
-    const root = createRoot(document.createElement("div"));
-    act(() => root.render(formElement));
-    expect(setValue).toHaveBeenCalledExactlyOnceWith(2);
-    act(() => root.unmount());
+    expect(defaultParent("/admin/collections/pages/create", "2")).toBe(2);
   });
 
-  it("preserves the parent when editing an existing page", () => {
-    const setValue = vi.fn();
-    form.useDocumentInfo.mockReturnValue({ id: 1 });
-    form.useField.mockReturnValue({ value: null, setValue });
-    form.useSearchParams.mockReturnValue(new URLSearchParams("parent=2"));
+  it("ignores the query outside the create view", () => {
+    expect(defaultParent("/admin/collections/pages/1", "2")).toBeNull();
+    expect(defaultParent("/api/pages", "2")).toBeNull();
+  });
 
-    const root = createRoot(document.createElement("div"));
-    act(() => root.render(formElement));
-    expect(setValue).not.toHaveBeenCalled();
-    act(() => root.unmount());
+  it("allows top-level creation and ignores invalid IDs", () => {
+    expect(defaultParent("/admin/collections/pages/create")).toBeNull();
+    expect(defaultParent("/admin/collections/pages/create", "bad")).toBeNull();
   });
 });
