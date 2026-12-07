@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import CTAForm from "components/CTAForm";
@@ -185,6 +186,22 @@ export default async function Page({
                 variant={variant}
                 images={images}
               />
+            );
+          }
+          case "proposals": {
+            const b = block as Extract<SEOContentBlock, { type: "proposals" }>;
+            if (!b.proposals.length) return null;
+            return (
+              <section key={idx}>
+                {b.title && <h2>{b.title}</h2>}
+                <ul>
+                  {b.proposals.map((proposal) => (
+                    <li key={proposal.slug}>
+                      <Link href={`/proposals/${encodeURIComponent(proposal.slug)}`}>{proposal.title}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             );
           }
           case "cta":

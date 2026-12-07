@@ -10,14 +10,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = normalizeSiteUrl(process.env.SITE_URL || "");
   if (!siteUrl) return [];
 
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: siteUrl },
+    { url: `${siteUrl}/privacy-policy` },
+  ];
+
   let seo;
   try {
     seo = await getSeoPages();
   } catch {
-    return [];
+    return staticPages;
   }
 
-  return seo.pages.map((page) => ({
-    url: `${siteUrl}/${encodeURIComponent(page.slug)}`,
-  }));
+  return [
+    ...staticPages,
+    ...seo.pages.map((page) => ({
+      url: `${siteUrl}/${encodeURIComponent(page.slug)}`,
+    })),
+  ];
 }

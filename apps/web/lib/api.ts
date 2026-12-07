@@ -13,6 +13,7 @@ export interface SEOPageMeta {
 export type SEOContentBlock =
   | SEOSectionBlock
   | SEOGalleryBlock
+  | SEOProposalBlock
   | SEOCTABlock
   | (Record<string, unknown> & { type: string });
 
@@ -29,6 +30,12 @@ export interface SEOGalleryBlock extends Record<string, unknown> {
   title?: string
   variant?: string
   images?: Array<{ url: string; alt?: string; title?: string }>
+}
+
+export interface SEOProposalBlock extends Record<string, unknown> {
+  type: "proposals"
+  title?: string
+  proposals: Array<{ slug: string; title: string }>
 }
 
 export interface SEOCTABlock extends Record<string, unknown> {
@@ -158,6 +165,22 @@ function mapPayloadBlock(raw: unknown, payloadBaseUrl: string): SEOContentBlock 
       type: "section",
       h2: asString(obj.h2),
       paragraphs,
+    };
+  }
+
+  if (blockType === "proposals") {
+    const proposals = Array.isArray(obj.proposals) ? obj.proposals : [];
+    return {
+      type: "proposals",
+      title: asString(obj.title),
+      proposals: proposals.flatMap((value: unknown) => {
+        const proposal = asObj(value);
+        const slug = asString(proposal?.slug);
+        const title = asString(proposal?.title);
+        return slug && title && proposal?._status === "published"
+          ? [{ slug, title }]
+          : [];
+      }),
     };
   }
 

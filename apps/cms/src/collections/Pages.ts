@@ -50,6 +50,7 @@ export const Pages: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      admin: { components: { afterInput: ["./components/PublishedPageLink#PublishedPageLink"] } },
     },
     {
       name: "seo",
@@ -84,6 +85,14 @@ export const Pages: CollectionConfig = {
               relationTo: "media",
               hasMany: true,
             },
+          ],
+        },
+        {
+          slug: "proposals",
+          labels: { singular: "Предложения", plural: "Предложения" },
+          fields: [
+            { name: "title", label: "Заголовок", type: "text" },
+            { name: "proposals", label: "Предложения", type: "relationship", relationTo: "proposals", hasMany: true, required: true },
           ],
         },
         {

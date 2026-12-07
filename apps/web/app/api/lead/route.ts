@@ -4,6 +4,7 @@ type LeadPayload = {
   name: string;
   phone: string;
   page: string;
+  consent: boolean;
   intent?: string;
   message?: string;
   equipment?: string[] | string;
@@ -30,6 +31,7 @@ function normalizeLeadPayload(raw: unknown): LeadPayload | null {
   const name = typeof obj.name === "string" ? obj.name.trim() : "";
   const phone = typeof obj.phone === "string" ? obj.phone.trim() : "";
   const page = typeof obj.page === "string" ? obj.page.trim() : "";
+  const consent = obj.consent === true;
   const intent = typeof obj.intent === "string" ? obj.intent.trim() : undefined;
   const message = typeof obj.message === "string" ? obj.message.trim() : undefined;
   const equipment = Array.isArray(obj.equipment)
@@ -46,9 +48,9 @@ function normalizeLeadPayload(raw: unknown): LeadPayload | null {
   const date = typeof obj.date === "string" ? obj.date.trim() : undefined;
   const venue = typeof obj.venue === "string" ? obj.venue.trim() : undefined;
 
-  if (!name || !phone || !page) return null;
+  if (!name || !phone || !page || !consent) return null;
 
-  return { name, phone, page, intent, message, equipment, date, venue };
+  return { name, phone, page, consent, intent, message, equipment, date, venue };
 }
 
 export async function POST(req: Request) {
@@ -62,7 +64,7 @@ export async function POST(req: Request) {
   const payload = normalizeLeadPayload(payloadRaw);
   if (!payload) {
     return badRequest(
-      "Ожидается JSON: { name, phone, page, intent?, message?, equipment?, date?, venue? }."
+      "Ожидается JSON: { name, phone, page, consent: true, intent?, message?, equipment?, date?, venue? }."
     );
   }
 
@@ -86,6 +88,7 @@ export async function POST(req: Request) {
     name: string;
     phone: string;
     page: string;
+    consent: true;
     intent: string;
     equipment?: string[];
     date?: string;
@@ -95,6 +98,7 @@ export async function POST(req: Request) {
     name: payload.name,
     phone: payload.phone,
     page: payload.page,
+    consent: true,
     intent: payload.intent ?? "estimate",
   };
 

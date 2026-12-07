@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 
 import Button from "components/ui/Button";
+import ConsentCheckbox from "components/ui/ConsentCheckbox";
 import Field from "components/ui/Field";
 import Input from "components/ui/Input";
 import Textarea from "components/ui/Textarea";
@@ -30,6 +31,7 @@ export default function CTAForm({
   const [equipment, setEquipment] = useState("");
   const [date, setDate] = useState("");
   const [venue, setVenue] = useState("");
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success">(
     "idle"
   );
@@ -38,6 +40,7 @@ export default function CTAForm({
     name?: string;
     phone?: string;
     message?: string;
+    consent?: string;
   }>({});
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -50,12 +53,17 @@ export default function CTAForm({
       name?: string;
       phone?: string;
       message?: string;
+      consent?: string;
     } = {};
 
     if (!name.trim()) nextFieldErrors.name = "Введите имя";
     if (!normalizedPhone.trim()) nextFieldErrors.phone = "Введите телефон";
     if (expanded && !message.trim()) {
       nextFieldErrors.message = "Опишите мероприятие";
+    }
+    if (!consent) {
+      nextFieldErrors.consent =
+        "Необходимо дать согласие на обработку персональных данных";
     }
 
     if (Object.keys(nextFieldErrors).length > 0) {
@@ -82,6 +90,7 @@ export default function CTAForm({
           equipment: equipmentList.length ? equipmentList : undefined,
           date: date || undefined,
           venue: venue.trim() || undefined,
+          consent,
         }),
       });
 
@@ -99,6 +108,7 @@ export default function CTAForm({
       setEquipment("");
       setDate("");
       setVenue("");
+      setConsent(false);
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : "Не удалось отправить заявку."
@@ -193,6 +203,12 @@ export default function CTAForm({
                 {formError}
               </p>
             ) : null}
+
+            <ConsentCheckbox
+              checked={consent}
+              onChange={setConsent}
+              error={fieldErrors.consent}
+            />
 
             <Button
               type="submit"

@@ -23,6 +23,8 @@
     "@payloadcms/richtext-lexical": "3.83.0",
     "@payloadcms/storage-s3": "3.83.0",
     "@payloadcms/ui": "3.83.0",
+    "@uiw/react-markdown-preview": "^5.2.1",
+    "@uiw/react-md-editor": "^4.2.6",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
@@ -30,7 +32,9 @@
     "payload": "3.83.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sharp": "0.34.2"
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",

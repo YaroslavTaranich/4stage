@@ -63,6 +63,34 @@
   gap: 6px;
 }
 
+.checkboxField {
+  display: grid;
+  gap: 6px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.checkboxLabel a {
+  color: var(--accent);
+}
+
+.checkboxLabel a:hover {
+  color: var(--accent-strong);
+}
+
 .fieldLabel {
   display: block;
   font-size: 14px;

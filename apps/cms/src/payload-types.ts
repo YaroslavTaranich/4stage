@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     pages: Page;
+    proposals: Proposal;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +81,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    proposals: ProposalsSelect<false> | ProposalsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -228,6 +230,13 @@ export interface Page {
           }
         | {
             title?: string | null;
+            proposals: (number | Proposal)[];
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'proposals';
+          }
+        | {
+            title?: string | null;
             intent?: string | null;
             variant?: string | null;
             /**
@@ -257,6 +266,40 @@ export interface Page {
       }[]
     | null;
   relatedPages?: (number | Page)[] | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "proposals".
+ */
+export interface Proposal {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  cover: number | Media;
+  photos?: (number | Media)[] | null;
+  /**
+   * Подставляется при импорте состава. Можно изменить вручную.
+   */
+  priceFromRub?: number | null;
+  reviewRider?: boolean | null;
+  bundle:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Маркированный список Markdown. Начинайте каждую позицию с «- ». Пустое поле показывает исходный состав.
+   */
+  publicComposition?: string | null;
+  publishedVersion?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -296,6 +339,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'proposals';
+        value: number | Proposal;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -432,6 +479,14 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        proposals?:
+          | T
+          | {
+              title?: T;
+              proposals?: T;
+              id?: T;
+              blockName?: T;
+            };
         cta?:
           | T
           | {
@@ -459,6 +514,25 @@ export interface PagesSelect<T extends boolean = true> {
         id?: T;
       };
   relatedPages?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "proposals_select".
+ */
+export interface ProposalsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  cover?: T;
+  photos?: T;
+  priceFromRub?: T;
+  reviewRider?: T;
+  bundle?: T;
+  publicComposition?: T;
+  publishedVersion?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

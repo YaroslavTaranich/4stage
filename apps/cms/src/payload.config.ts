@@ -8,6 +8,7 @@ import sharp from "sharp";
 
 import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
+import { Proposals } from "./collections/Proposals";
 import { Pages } from "./collections/Pages";
 import { SiteHeader } from "./globals/SiteHeader";
 import { HomePage } from "./globals/HomePage";
@@ -22,7 +23,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Pages],
+  collections: [Users, Media, Pages, Proposals],
   globals: [SiteHeader, HomePage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
