@@ -1,11 +1,10 @@
 import Link from "next/link";
+import type { RelatedPagesItem } from "lib/api";
 
 import styles from "./Links.module.css";
 
-type RelatedItem = string | { slug: string; title?: string };
-
 type LinksProps = {
-  related: RelatedItem[];
+  related: RelatedPagesItem[];
 };
 
 export default function Links({ related }: LinksProps) {
@@ -16,23 +15,15 @@ export default function Links({ related }: LinksProps) {
     <section className={styles.section}>
       <h2 className={styles.title}>Похожие страницы</h2>
       <div className={styles.container}>
-        {items.map((item, idx) => {
-          const slug = typeof item === "string" ? item : item.slug;
-          const title =
-            typeof item === "string" ? item : item.title ?? item.slug;
-
-          if (!slug || typeof slug !== "string") return null;
-
-          return (
-            <Link
-              key={`${idx}-${slug}`}
-              href={`/${encodeURIComponent(slug)}`}
-              className={styles.link}
-            >
-              {title}
-            </Link>
-          );
-        })}
+        {items.map(({ href, title }) => (
+          <Link
+            key={href}
+            href={href}
+            className={styles.link}
+          >
+            {title}
+          </Link>
+        ))}
       </div>
     </section>
   );

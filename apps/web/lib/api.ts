@@ -1,8 +1,7 @@
 import "server-only";
 
-export interface SEOAPIResponse {
-  pages: SEOPage[]
-}
+import { cache } from "react";
+import { getPublicPages, resolvePageLink } from "./public-pages";
 
 export interface SEOPageMeta {
   title?: string
@@ -53,27 +52,18 @@ export interface SEOFAQItem extends Record<string, unknown> {
   a?: string
 }
 
-export interface SEOPageLinks extends Record<string, unknown> {
-  relatedPages?: Array<string | { slug: string; title?: string }>
-}
-
 export interface SEOPage extends Record<string, unknown> {
   slug: string
+  path: string
   meta?: SEOPageMeta
   content?: SEOContentBlock[]
   bottom_cta?: SEOCTABlock | null
   faq?: SEOFAQItem[]
-  links?: SEOPageLinks
-  relatedPages?: SEOPageLinks["relatedPages"]
+  relatedPages: RelatedPagesItem[]
   schema?: Record<string, unknown>
 }
 
-export interface APILinkItem {
-  slug: string
-  title?: string
-}
-
-export type RelatedPagesItem = string | { slug: string; title?: string };
+export type RelatedPagesItem = { href: string; title: string };
 
 type Obj = Record<string, unknown>;
 
@@ -122,21 +112,6 @@ async function fetchJson(endpoint: string, init?: RequestInit): Promise<unknown>
   }
 
   return (await res.json()) as unknown;
-}
-
-function mapPayloadRelated(raw: unknown): RelatedPagesItem[] {
-  if (!Array.isArray(raw)) return [];
-
-  return raw
-    .map((item): RelatedPagesItem | null => {
-      if (!item || typeof item !== "object") return null;
-      const obj = item as Obj;
-      const slug = asString(obj.slug);
-      if (!slug) return null;
-      const title = asString(obj.title);
-      return title ? { slug, title } : slug;
-    })
-    .filter((item): item is RelatedPagesItem => item !== null);
 }
 
 function toAbsoluteUrl(url: string, baseUrl: string): string {
@@ -238,101 +213,64 @@ function mapPayloadFaq(raw: unknown): SEOFAQItem[] {
     .filter((item) => item.question && item.answer);
 }
 
-function parsePayloadPagesResponse(raw: unknown, payloadBaseUrl: string): SEOAPIResponse {
-  const obj = asObj(raw);
-  const docs = Array.isArray(obj?.docs) ? obj.docs : null;
-
-  if (!docs) {
-    throw new Error("Unexpected Payload response shape. Expected { docs: [...] }.");
-  }
-
-  const pages = docs
-    .map((doc) => asObj(doc))
-    .filter((doc): doc is Obj => doc !== null)
-    .map((doc): SEOPage | null => {
-      const slug = asString(doc.slug);
-      if (!slug) return null;
-
-      const seo = asObj(doc.seo);
-      const title = asString(doc.title) ?? slug;
-      const relatedPages = mapPayloadRelated(doc.relatedPages);
-      const bottomCtaObj = asObj(doc.bottomCta);
-
-      return {
-        slug,
-        meta: {
-          title: asString(seo?.metaTitle) ?? title,
-          description: asString(seo?.metaDescription),
-          h1: asString(seo?.h1) ?? title,
-        },
-        content: Array.isArray(doc.layout)
-          ? doc.layout
-            .map((block) => mapPayloadBlock(block, payloadBaseUrl))
-            .filter((block): block is SEOContentBlock => block !== null)
-          : [],
-        bottom_cta: bottomCtaObj
-          ? {
-            type: "cta",
-            title: asString(bottomCtaObj.title),
-            intent: asString(bottomCtaObj.intent),
-            variant: asString(bottomCtaObj.variant),
-            formVariant: asFormVariant(bottomCtaObj.formVariant),
-          }
-          : null,
-        faq: mapPayloadFaq(doc.faq),
-        relatedPages,
-        links: relatedPages.length ? { relatedPages } : undefined,
-        schema: asObj(seo?.schema) ?? undefined,
-      };
-    })
-    .filter((page): page is SEOPage => page !== null);
-
-  return { pages };
-}
-
-async function getPayloadPages(): Promise<SEOAPIResponse> {
+const getPage = cache(async (id: number): Promise<SEOPage | null> => {
+  const pages = await getPublicPages();
+  const entry = pages.find((page) => page.id === id);
+  if (!entry) return null;
   const baseUrl = getRequiredEnv("PAYLOAD_URL");
   const token = getOptionalEnv("PAYLOAD_API_TOKEN");
-  const endpoint = new URL("/api/pages?depth=2&limit=200&where[_status][equals]=published", baseUrl).toString();
-
+  const endpoint = new URL(`/api/pages/${id}?depth=2&draft=false`, baseUrl).toString();
   const raw = await fetchJson(endpoint, {
-    method: "GET",
+    cache: "no-store",
     headers: {
       Accept: "application/json",
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
-    next: { revalidate: 60 },
   });
+  const doc = asObj(raw);
+  if (doc?._status !== "published" || doc.slug !== entry.slug) return null;
 
-  return parsePayloadPagesResponse(raw, baseUrl);
-}
+  const seo = asObj(doc.seo);
+  const bottomCta = asObj(doc.bottomCta);
+  const related = Array.isArray(doc.relatedPages) ? doc.relatedPages : [];
 
-export async function getSeoPages(): Promise<SEOAPIResponse> {
-  return getPayloadPages();
-}
+  return {
+    slug: entry.slug,
+    path: entry.path,
+    meta: {
+      title: asString(seo?.metaTitle) ?? entry.title,
+      description: asString(seo?.metaDescription),
+      h1: asString(seo?.h1) ?? entry.title,
+    },
+    content: Array.isArray(doc.layout) ? doc.layout
+      .map((block) => mapPayloadBlock(block, baseUrl))
+      .filter((block): block is SEOContentBlock => block !== null) : [],
+    bottom_cta: bottomCta
+      ? {
+        type: "cta",
+        title: asString(bottomCta.title),
+        intent: asString(bottomCta.intent),
+        variant: asString(bottomCta.variant),
+        formVariant: asFormVariant(bottomCta.formVariant),
+      }
+      : null,
+    faq: mapPayloadFaq(doc.faq),
+    relatedPages: related.flatMap((item) => {
+      const page = resolvePageLink(pages, item);
+      return page ? [{ href: page.path, title: page.title }] : [];
+    }),
+    schema: asObj(seo?.schema) ?? undefined,
+  };
+});
 
-export async function getLinksMap(): Promise<Record<string, APILinkItem[]>> {
-  const seo = await getSeoPages();
-  return seo.pages.reduce<Record<string, APILinkItem[]>>((acc, page) => {
-    const related = (page.links?.relatedPages ?? page.relatedPages ?? [])
-      .map((item) => {
-        if (typeof item === "string") return { slug: item };
-        return item?.slug ? { slug: item.slug, title: item.title } : null;
-      })
-      .filter((item): item is APILinkItem => item !== null);
+export async function resolveSeoPage(segments: string[]) {
+  const path = `/${segments.map(encodeURIComponent).join("/")}`;
+  const pages = await getPublicPages();
+  const entry = pages.find((page) => page.path === path);
+  if (entry) return { page: await getPage(entry.id) };
 
-    acc[page.slug] = related;
-    return acc;
-  }, {});
-}
+  // Existing landing pages used their globally unique slug as a flat URL.
+  const previous = segments.length === 1 && pages.find((page) => page.slug === segments[0]);
 
-export async function getSeoPageBySlug(slug: string): Promise<SEOPage> {
-  const seoPages = await getSeoPages();
-  const page = seoPages.pages.find((p) => p.slug === slug);
-
-  if (!page) {
-    throw new Error(`SEO page not found for slug: "${slug}".`);
-  }
-
-  return page;
+  return previous ? { redirect: previous.path } : null;
 }

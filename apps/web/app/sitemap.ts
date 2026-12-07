@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 
-import { getSeoPages } from "lib/api";
+import { getPublicPages } from "lib/public-pages";
+
+export const dynamic = "force-dynamic";
 
 function normalizeSiteUrl(url: string): string {
   return url.replace(/\/+$/, "");
@@ -15,17 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/privacy-policy` },
   ];
 
-  let seo;
   try {
-    seo = await getSeoPages();
+    const pages = await getPublicPages();
+    return [...staticPages, ...pages.map((page) => ({ url: `${siteUrl}${page.path}` }))];
   } catch {
     return staticPages;
   }
-
-  return [
-    ...staticPages,
-    ...seo.pages.map((page) => ({
-      url: `${siteUrl}/${encodeURIComponent(page.slug)}`,
-    })),
-  ];
 }

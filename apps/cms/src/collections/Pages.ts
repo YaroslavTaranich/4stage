@@ -2,6 +2,8 @@ import {
   APIError, type CollectionConfig, type PayloadRequest, type RelationshipField,
 } from "payload";
 
+import { getPublicPages, isPageSegment } from "./publicPages";
+
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
   { name: "metaDescription", type: "textarea" },
@@ -43,10 +45,30 @@ export const Pages: CollectionConfig = {
     drafts: true,
   },
   access: {
-    read: () => true,
+    read: async ({ req }) => {
+      if (req.user) return true;
+      const pages = await getPublicPages(req);
+      return {
+        _status: { equals: "published" },
+        id: { in: pages.map(({ id }) => id) },
+      };
+    },
   },
+  endpoints: [{
+    path: "/public-index",
+    method: "get",
+    handler: async (req) => Response.json(
+      { pages: await getPublicPages(req) },
+      { headers: { "Cache-Control": "no-store" } },
+    ),
+  }],
   hooks: {
     beforeChange: [async ({ data, originalDoc, req }) => {
+      const slug = data.slug ?? originalDoc?.slug;
+      const parentValue = data.parent === undefined ? originalDoc?.parent : data.parent;
+      if (slug && !isPageSegment(slug, parentValue == null)) {
+        throw new APIError("Адрес должен быть одним сегментом и не совпадать с системным адресом.", 400);
+      }
       if (data.parent === undefined) return data;
 
       const visited = new Set<number>(originalDoc ? [originalDoc.id] : []);

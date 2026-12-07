@@ -60,13 +60,12 @@ export async function PageTree({
 
   const visited = new Set<number>();
 
-  function renderRow(page?: TreePage) {
+  function renderRow(page?: TreePage, path = "/") {
     const title = page ? page.title || page.slug || "Без названия" : "Главная";
     const editURL = page
       ? `${adminURL}/collections/pages/${page.id}`
       : `${adminURL}/globals/home-page`;
     const addURL = page ? `${newDocumentURL}?parent=${page.id}` : newDocumentURL;
-    const path = page ? page.slug && `/${page.slug}` : "/";
     const pathId = `page-tree-path-${page?.id ?? "home"}`;
     return (
       <div className={styles.row}>
@@ -96,20 +95,23 @@ export async function PageTree({
     );
   }
 
-  function renderPage(page: TreePage) {
+  function renderPage(page: TreePage, prefix = "") {
     if (visited.has(page.id)) return null;
     visited.add(page.id);
     const nested = children.get(page.id);
+    const path = page.slug ? `${prefix}/${encodeURIComponent(page.slug)}` : "";
     return (
       <li key={page.id}>
-        {renderRow(page)}
-        {nested?.length ? <ul className={styles.branch}>{nested.map(renderPage)}</ul> : null}
+        {renderRow(page, path)}
+        {nested?.length ? (
+          <ul className={styles.branch}>{nested.map((child) => renderPage(child, path))}</ul>
+        ) : null}
       </li>
     );
   }
 
-  const topLevel = (children.get(null) ?? []).map(renderPage);
-  const detached = docs.filter((page) => !visited.has(page.id)).map(renderPage);
+  const topLevel = (children.get(null) ?? []).map((page) => renderPage(page));
+  const detached = docs.filter((page) => !visited.has(page.id)).map((page) => renderPage(page));
 
   return (
     <main className="gutter--left gutter--right">

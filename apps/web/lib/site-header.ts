@@ -1,5 +1,9 @@
 import "server-only";
 
+import {
+  getPublicPages, resolveFallbackPath, resolvePageLink, type PublicPage,
+} from "./public-pages";
+
 interface SiteHeaderMenuItem {
   label: string
   href: string
@@ -64,29 +68,25 @@ function toAbsoluteUrl(url: string, baseUrl: string): string {
   }
 }
 
-function mapMenuItems(raw: unknown): SiteHeaderMenuItem[] {
-  if (!Array.isArray(raw)) return [];
+function mapMenuItems(raw: unknown, pages: PublicPage[]): SiteHeaderMenuItem[] {
+  if (!Array.isArray(raw) || !raw.length) {
+    return DEFAULT_SITE_HEADER.menuItems.flatMap((item) => {
+      const href = resolveFallbackPath(pages, item.href);
+      return href ? [{ ...item, href }] : [];
+    });
+  }
 
   return raw
     .map((item) => asObj(item))
     .map((item): SiteHeaderMenuItem | null => {
       const customLabel = asString(item?.label);
-      const page = asObj(item?.page);
-      const slug = asString(page?.slug);
-      const pageTitle = asString(page?.title);
-      if (!slug) return null;
-
-      const normalizedSlug = slug.replace(/^\/+/, "");
-      const href = normalizedSlug ? `/${normalizedSlug}` : "/";
-      const label = customLabel ?? pageTitle ?? slug;
-      if (!label) return null;
-
-      return { label, href };
+      const page = resolvePageLink(pages, item?.page);
+      return page ? { label: customLabel ?? page.title, href: page.path } : null;
     })
     .filter((item): item is SiteHeaderMenuItem => item !== null);
 }
 
-async function fetchSiteHeaderFromCMS(): Promise<SiteHeaderConfig> {
+async function fetchSiteHeaderFromCMS(pages: PublicPage[]): Promise<SiteHeaderConfig> {
   const baseUrl = getPayloadBaseUrl();
   const token = process.env.PAYLOAD_API_TOKEN?.trim();
   const endpoint = new URL("/api/globals/site-header?depth=2", baseUrl).toString();
@@ -97,7 +97,7 @@ async function fetchSiteHeaderFromCMS(): Promise<SiteHeaderConfig> {
       Accept: "application/json",
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -109,23 +109,22 @@ async function fetchSiteHeaderFromCMS(): Promise<SiteHeaderConfig> {
   const logo = asObj(data?.logo);
   const cmsLogoUrl = asString(logo?.url);
 
-  const mappedMenuItems = mapMenuItems(data?.menuItems);
-
   return {
     logoUrl: cmsLogoUrl ? toAbsoluteUrl(cmsLogoUrl, baseUrl) : DEFAULT_SITE_HEADER.logoUrl,
     logoAlt: asString(logo?.alt) ?? DEFAULT_SITE_HEADER.logoAlt,
     logoWidth: asPositiveNumber(data?.logoWidth) ?? DEFAULT_SITE_HEADER.logoWidth,
     logoHeight: asPositiveNumber(data?.logoHeight) ?? DEFAULT_SITE_HEADER.logoHeight,
-    menuItems: mappedMenuItems.length ? mappedMenuItems : DEFAULT_SITE_HEADER.menuItems,
+    menuItems: mapMenuItems(data?.menuItems, pages),
     phoneText: asString(data?.phoneText) ?? DEFAULT_SITE_HEADER.phoneText,
     phoneHref: asString(data?.phoneHref) ?? DEFAULT_SITE_HEADER.phoneHref,
   };
 }
 
 export async function getSiteHeaderConfig(): Promise<SiteHeaderConfig> {
+  const pages = await getPublicPages().catch(() => []);
   try {
-    return await fetchSiteHeaderFromCMS();
+    return await fetchSiteHeaderFromCMS(pages);
   } catch {
-    return DEFAULT_SITE_HEADER;
+    return { ...DEFAULT_SITE_HEADER, menuItems: mapMenuItems(undefined, pages) };
   }
 }

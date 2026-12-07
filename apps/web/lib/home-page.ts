@@ -1,5 +1,9 @@
 import "server-only";
 
+import {
+  getPublicPages, resolveFallbackPath, resolvePageLink, type PublicPage,
+} from "./public-pages";
+
 export type HomeHeroAction = {
   label: string;
   href: string;
@@ -173,26 +177,23 @@ function getPayloadBaseUrl(): string {
   return value;
 }
 
-function mapHeroActions(raw: unknown): HomeHeroAction[] {
-  if (!Array.isArray(raw)) return [];
+function mapHeroActions(raw: unknown, pages: PublicPage[]): HomeHeroAction[] {
+  if (!Array.isArray(raw) || !raw.length) {
+    return DEFAULT_HERO_ACTIONS.flatMap((item) => {
+      const href = resolveFallbackPath(pages, item.href);
+      return href ? [{ ...item, href }] : [];
+    });
+  }
 
   return raw
     .map((item) => asObj(item))
     .map((item): HomeHeroAction | null => {
-      const page = asObj(item?.page);
-      const slug = asString(page?.slug);
-      if (!slug) return null;
-
-      const pageTitle = asString(page?.title);
+      const page = resolvePageLink(pages, item?.page);
+      if (!page) return null;
       const customLabel = asString(item?.label);
-      const normalizedSlug = slug.replace(/^\/+/, "");
-      const href = normalizedSlug ? `/${normalizedSlug}` : "/";
-      const label = customLabel ?? pageTitle ?? slug;
-      if (!label) return null;
-
       return {
-        label,
-        href,
+        label: customLabel ?? page.title,
+        href: page.path,
         style: asStyle(item?.style),
       };
     })
@@ -245,7 +246,7 @@ function mapStatsItems(raw: unknown): HomeStatsItem[] {
     .filter((item): item is HomeStatsItem => item !== null);
 }
 
-function mapBlocks(raw: unknown, payloadBaseUrl: string): HomePageBlock[] {
+function mapBlocks(raw: unknown, payloadBaseUrl: string, pages: PublicPage[]): HomePageBlock[] {
   if (!Array.isArray(raw)) return [];
 
   return raw
@@ -256,14 +257,12 @@ function mapBlocks(raw: unknown, payloadBaseUrl: string): HomePageBlock[] {
         const title = asString(item?.title);
         if (!title) return null;
 
-        const actions = mapHeroActions(item?.actions);
-
         return {
           type: "hero",
           eyebrow: asString(item?.eyebrow),
           title,
           description: asString(item?.description),
-          actions: actions.length ? actions : DEFAULT_HERO_ACTIONS,
+          actions: mapHeroActions(item?.actions, pages),
         };
       }
 
@@ -323,7 +322,15 @@ function mapBlocks(raw: unknown, payloadBaseUrl: string): HomePageBlock[] {
     .filter((item): item is HomePageBlock => item !== null);
 }
 
-async function fetchHomePageFromCMS(): Promise<HomePageData> {
+function fallbackHomePage(pages: PublicPage[]): HomePageData {
+  return {
+    blocks: DEFAULT_HOME_PAGE.blocks.map((block) => (
+      block.type === "hero" ? { ...block, actions: mapHeroActions(undefined, pages) } : block
+    )),
+  };
+}
+
+async function fetchHomePageFromCMS(pages: PublicPage[]): Promise<HomePageData> {
   const baseUrl = getPayloadBaseUrl();
   const token = process.env.PAYLOAD_API_TOKEN?.trim();
   const endpoint = new URL("/api/globals/home-page?depth=2", baseUrl).toString();
@@ -334,7 +341,7 @@ async function fetchHomePageFromCMS(): Promise<HomePageData> {
       Accept: "application/json",
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
-    next: { revalidate: 60 },
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -343,17 +350,15 @@ async function fetchHomePageFromCMS(): Promise<HomePageData> {
 
   const raw = (await response.json()) as unknown;
   const data = asObj(raw);
-  const blocks = mapBlocks(data?.layout, baseUrl);
-
-  return {
-    blocks: blocks.length ? blocks : DEFAULT_HOME_PAGE.blocks,
-  };
+  const blocks = mapBlocks(data?.layout, baseUrl, pages);
+  return blocks.length ? { blocks } : fallbackHomePage(pages);
 }
 
 export async function getHomePageData(): Promise<HomePageData> {
+  const pages = await getPublicPages().catch(() => []);
   try {
-    return await fetchHomePageFromCMS();
+    return await fetchHomePageFromCMS(pages);
   } catch {
-    return DEFAULT_HOME_PAGE;
+    return fallbackHomePage(pages);
   }
 }

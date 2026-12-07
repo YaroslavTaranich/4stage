@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import CTAForm from "components/CTAForm";
 import FAQ from "components/FAQ";
@@ -8,12 +8,8 @@ import Gallery from "components/Gallery";
 import Links from "components/Links";
 import Section from "components/Section";
 import {
-  getLinksMap,
-  getSeoPageBySlug,
-  getSeoPages,
+  resolveSeoPage,
   type SEOContentBlock,
-  type RelatedPagesItem,
-  type SEOPage,
 } from "lib/api";
 import { createJsonLd } from "lib/schema";
 
@@ -29,9 +25,9 @@ function getRequiredEnv(name: string): string {
   return value;
 }
 
-function getCanonical(siteUrl: string, slug: string): string {
+function getCanonical(siteUrl: string, path: string): string {
   const base = normalizeSiteUrl(siteUrl);
-  return `${base}/${encodeURIComponent(slug)}`;
+  return `${base}${path}`;
 }
 
 function isExtendedForm(
@@ -43,32 +39,24 @@ function isExtendedForm(
   return legacyVariant === "expanded" || legacyVariant === "extended";
 }
 
-export const dynamicParams = false;
+export const dynamic = "force-dynamic";
 
-export async function generateStaticParams(): Promise<Array<{ slug: string }>> {
-  try {
-    const seo = await getSeoPages();
-    return seo.pages.map((p) => ({ slug: p.slug }));
-  } catch {
-    // Allow build to proceed even if CMS/external API is unavailable.
-    return [];
-  }
+async function getPageForRoute(segments: string[]) {
+  const resolved = await resolveSeoPage(segments);
+  if (resolved?.redirect) permanentRedirect(resolved.redirect);
+  if (!resolved?.page) notFound();
+  return resolved.page;
 }
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string[] }>;
 }): Promise<Metadata> {
   const siteUrl = getRequiredEnv("SITE_URL");
   const { slug } = await params;
 
-  let page: SEOPage;
-  try {
-    page = await getSeoPageBySlug(slug);
-  } catch {
-    notFound();
-  }
+  const page = await getPageForRoute(slug);
 
   const title = page.meta?.title ?? page.meta?.h1 ?? "4stage";
   const description = page.meta?.description;
@@ -77,7 +65,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: getCanonical(siteUrl, slug),
+      canonical: getCanonical(siteUrl, page.path),
     },
   };
 }
@@ -85,35 +73,15 @@ export async function generateMetadata({
 export default async function Page({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string[] }>;
 }) {
   const siteUrl = getRequiredEnv("SITE_URL");
   const { slug } = await params;
 
-  let page: SEOPage;
-  try {
-    page = await getSeoPageBySlug(slug);
-  } catch {
-    notFound();
-  }
-
+  const page = await getPageForRoute(slug);
   const contentBlocks = page.content ?? [];
-
-  let relatedPages = (page.links?.relatedPages ??
-    page.relatedPages ??
-    []) as RelatedPagesItem[];
-
-  if (!relatedPages.length) {
-    try {
-      const linksMap = await getLinksMap();
-      relatedPages = linksMap[slug] ?? [];
-    } catch {
-      // Keep the empty state if related links cannot be resolved.
-    }
-  }
-
   const bottomCta = page.bottom_cta ?? null;
-  const canonical = getCanonical(siteUrl, slug);
+  const canonical = getCanonical(siteUrl, page.path);
   const jsonLd = createJsonLd(page, canonical);
 
   return (
@@ -210,7 +178,7 @@ export default async function Page({
             return (
               <section style={{ marginTop: 34 }} key={idx}>
                 <CTAForm
-                  page={slug}
+                  page={slug.join("/")}
                   intent={b.intent ?? "estimate"}
                   title={b.title ?? "Получить консультацию"}
                   variant={b.variant}
@@ -227,7 +195,7 @@ export default async function Page({
       {bottomCta?.type === "cta" ? (
         <section style={{ marginTop: 34 }}>
           <CTAForm
-            page={slug}
+            page={slug.join("/")}
             intent={bottomCta.intent ?? "estimate"}
             title={bottomCta.title ?? "Получить консультацию"}
             variant={bottomCta.variant}
@@ -238,7 +206,7 @@ export default async function Page({
 
       <FAQ items={page.faq ?? []} />
 
-      <Links related={relatedPages} />
+      <Links related={page.relatedPages} />
 
       {jsonLd.map((item, idx) => (
         <script
