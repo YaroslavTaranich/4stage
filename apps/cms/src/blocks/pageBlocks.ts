@@ -1,4 +1,14 @@
-import { ValidationError, type Block, type BlocksField, type Field } from "payload";
+import {
+  ValidationError, type Block, type BlocksField, type Field, type UIField,
+} from "payload";
+
+import { bundleUUID } from "./bundleCatalogue";
+
+export const bundleCataloguePanel: UIField = {
+  name: "bundleCatalogue",
+  type: "ui",
+  admin: { components: { Field: "./components/PageBundleCatalogue#PageBundleCatalogue" } },
+};
 
 const actionFields: Field[] = [
   { name: "label", label: "Подпись", type: "text" },
@@ -116,7 +126,27 @@ const pageBlocks: Block[] = [
       ],
     }],
   },
-  { slug: "leadForm", labels: { singular: "CTA", plural: "CTA" }, fields: formCopy },
+  {
+    slug: "leadForm",
+    labels: { singular: "CTA", plural: "CTA" },
+    fields: [
+      ...formCopy,
+      {
+        name: "bundleId",
+        label: "ID комплекта",
+        type: "text",
+        access: { read: ({ req }) => Boolean(req.user) },
+        admin: { description: "Вставьте UUID из справочника или оставьте поле пустым." },
+        hooks: {
+          beforeValidate: [({ value }) => (
+            typeof value === "string" ? value.trim().toLowerCase() : value
+          )],
+        },
+        validate: (value: string | null | undefined) =>
+          !value?.trim() || bundleUUID.test(value.trim()) || "Укажите UUID комплекта.",
+      },
+    ],
+  },
   { slug: "shortCta", labels: { singular: "Short CTA", plural: "Short CTA" }, fields: formCopy },
   {
     slug: "faq",

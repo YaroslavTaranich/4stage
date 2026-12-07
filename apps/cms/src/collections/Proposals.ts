@@ -2,6 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import { APIError, type CollectionConfig } from "payload";
 
+import { bundleUUID } from "../blocks/bundleCatalogue";
+import { fetchBundleCatalogue } from "../blocks/makeSmetaBundles";
+
 export const Proposals: CollectionConfig = {
   slug: "proposals",
   labels: { singular: "Предложение", plural: "Предложения" },
@@ -18,21 +21,13 @@ export const Proposals: CollectionConfig = {
       const params = new URL(req.url ?? "", "http://localhost").searchParams;
       const id = params.get("id");
       const page = params.get("page") ?? "1";
-      if ((id && !/^[\da-f-]{36}$/i.test(id)) || !/^\d{1,6}$/.test(page)) {
+      if ((id && !bundleUUID.test(id)) || !/^\d{1,6}$/.test(page)) {
         return new Response(null, { status: 400 });
       }
 
       try {
-        const base = process.env.MAKE_SMETA_URL;
-        const token = process.env.FOURSTAGE_INTEGRATION_TOKEN;
-        if (!base || !token) throw new Error("Missing Make Smeta configuration");
         const path = id ? `/${id}` : `?page=${page}`;
-        const upstream = await fetch(new URL(`/api/integration/bundles${path}`, base), {
-          headers: { Authorization: `Bearer ${token}` },
-          cache: "no-store",
-          redirect: "error",
-          signal: AbortSignal.timeout(8000),
-        });
+        const upstream = await fetchBundleCatalogue(path);
         if (upstream.status === 404) return new Response(null, { status: 404 });
         if (!upstream.ok) throw new Error("Make Smeta request failed");
         return Response.json(await upstream.json(), { headers: { "Cache-Control": "no-store" } });

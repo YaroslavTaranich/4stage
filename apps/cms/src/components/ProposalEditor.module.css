@@ -68,3 +68,48 @@
   .bundleRow { gap: 6px; }
   .rowActions { flex-direction: column; align-items: stretch; }
 }
+
+.catalogue {
+  margin-bottom: 24px;
+  min-inline-size: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+}
+
+.catalogue summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.catalogueBody,
+.catalogueSelect {
+  display: grid;
+  gap: 8px;
+}
+
+.catalogueBody {
+  margin-top: 12px;
+}
+
+.catalogueBody p,
+.catalogueBody ul {
+  margin: 0;
+}
+
+.catalogueSelect select,
+.catalogueBody textarea {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 5px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.catalogueActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

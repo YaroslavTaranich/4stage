@@ -2,7 +2,10 @@ import {
   APIError, type CollectionConfig, type PayloadRequest, type RelationshipField,
 } from "payload";
 
-import { faqFields, legacyCTAFields, pageLayout, validatePageLayout } from "../blocks/pageBlocks";
+import {
+  bundleCataloguePanel, faqFields, legacyCTAFields, pageLayout, validatePageLayout,
+} from "../blocks/pageBlocks";
+import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaBundles";
 
 import { getPublicPages, isPageSegment } from "./publicPages";
 
@@ -55,7 +58,20 @@ export const Pages: CollectionConfig = {
       if (data._status === "published" || (
         data._status === undefined && originalDoc?._status === "published" && data.layout !== undefined
       )) {
-        validatePageLayout(data.layout === undefined ? originalDoc?.layout : data.layout);
+        const layout = data.layout === undefined ? originalDoc?.layout : data.layout;
+        validatePageLayout(layout);
+        if (configuredPageBundles(layout).length > 0) {
+          const previous = originalDoc?.id == null ? null : await req.payload.findByID({
+            collection: "pages",
+            id: originalDoc.id,
+            depth: 0,
+            draft: false,
+            disableErrors: true,
+            req,
+            select: { layout: true, _status: true },
+          });
+          await validatePageBundles(layout, previous?._status === "published" ? previous.layout : null);
+        }
       }
       if (data.parent === undefined) return data;
 
@@ -130,6 +146,7 @@ export const Pages: CollectionConfig = {
       type: "group",
       fields: seoFields,
     },
+    bundleCataloguePanel,
     pageLayout,
     {
       name: "bottomCta",

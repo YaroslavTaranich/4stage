@@ -1,6 +1,7 @@
 import type { GlobalConfig } from "payload";
 
-import { pageLayout, validatePageLayout } from "../blocks/pageBlocks";
+import { validatePageBundles } from "../blocks/makeSmetaBundles";
+import { bundleCataloguePanel, pageLayout, validatePageLayout } from "../blocks/pageBlocks";
 
 export const HomePage: GlobalConfig = {
   slug: "home-page",
@@ -9,12 +10,15 @@ export const HomePage: GlobalConfig = {
     read: () => true,
   },
   hooks: {
-    beforeChange: [({ data, originalDoc }) => {
-      validatePageLayout(data.layout === undefined ? originalDoc?.layout : data.layout);
+    beforeChange: [async ({ data, originalDoc }) => {
+      const layout = data.layout === undefined ? originalDoc?.layout : data.layout;
+      validatePageLayout(layout);
+      await validatePageBundles(layout, originalDoc?.layout);
       return data;
     }],
   },
   fields: [
+    bundleCataloguePanel,
     {
       ...pageLayout,
       required: true,

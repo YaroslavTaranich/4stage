@@ -4,25 +4,11 @@ import { useEffect, useState } from "react";
 import { useConfig, useField } from "@payloadcms/ui";
 import type { JSONFieldClientProps } from "payload";
 
+import {
+  compositionText, type Bundle, type BundleItem, type BundlePage, type BundleSummary,
+} from "../blocks/bundleCatalogue";
+
 import styles from "./ProposalEditor.module.css";
-
-type BundleSummary = { id: string; name: string; version: number };
-type BundleItem = {
-  roleCode: string;
-  roleName: string;
-  baseQuantity: number;
-  quantityMode: string;
-};
-type Bundle = BundleSummary & { items: BundleItem[]; priceFromRub?: number | null };
-type BundlePage = { items: BundleSummary[]; page: number; hasNext: boolean };
-
-function itemText(item: BundleItem) {
-  return item.quantityMode === "fixed" ? `${item.roleName} × ${item.baseQuantity}` : item.roleName;
-}
-
-function compositionText(bundle: Bundle) {
-  return bundle.items.map((item) => `- ${itemText(item)}`).join("\n");
-}
 
 function ItemList({ items, previous }: { items: BundleItem[]; previous?: BundleItem[] }) {
   const previousByRole = new Map(previous?.map((item) => [item.roleCode, item]));
@@ -134,7 +120,7 @@ export function BundlePicker({ path, readOnly }: JSONFieldClientProps) {
   }
 
   function insert(bundle: Bundle) {
-    const markdown = compositionText(bundle);
+    const markdown = compositionText(bundle.items);
     const current = copy?.trimEnd() ?? "";
     if (`\n\n${current}\n\n`.includes(`\n\n${markdown}\n\n`)) {
       setNotice("Этот список уже есть в редакторе.");
