@@ -132,6 +132,12 @@ export const Pages: CollectionConfig = {
       },
     },
     {
+      name: "showBreadcrumbs",
+      label: "Показывать хлебные крошки",
+      type: "checkbox",
+      defaultValue: false,
+    },
+    {
       name: "seo",
       type: "group",
       fields: seoFields,

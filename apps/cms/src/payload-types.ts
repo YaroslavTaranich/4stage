@@ -190,6 +190,7 @@ export interface Page {
    * Пустое поле размещает страницу под главной.
    */
   parent?: (number | null) | Page;
+  showBreadcrumbs?: boolean | null;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -445,6 +446,7 @@ export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   parent?: T;
+  showBreadcrumbs?: T;
   seo?:
     | T
     | {

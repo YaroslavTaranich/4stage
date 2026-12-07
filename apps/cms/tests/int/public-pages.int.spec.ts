@@ -12,9 +12,17 @@ const docs = [
   { id: 6, title: "Цикл", slug: "loop", parent: 5, _status: "published" },
 ];
 
-function request() {
-  const find = vi.fn(async () => ({ docs }));
+function request(rows = docs) {
+  const find = vi.fn(async () => ({ docs: rows }));
   return { payload: { find } } as unknown as PayloadRequest;
+}
+
+async function publicIndex(req = request()) {
+  const endpoint = Pages.endpoints && Pages.endpoints.find(
+    (item) => item.path === "/public-index",
+  );
+  if (!endpoint) throw new Error("Missing public page index");
+  return (await endpoint.handler(req)).json();
 }
 
 describe("Published page hierarchy", () => {
@@ -32,16 +40,22 @@ describe("Published page hierarchy", () => {
   });
 
   it("keeps the unpublished parent in the URL while hiding its document", async () => {
-    const endpoint = Pages.endpoints && Pages.endpoints.find(
-      (item) => item.path === "/public-index",
-    );
-    if (!endpoint) throw new Error("Missing public page index");
-    const result = await endpoint.handler(request());
-
-    expect(await result.json()).toEqual({
+    expect(await publicIndex()).toEqual({
       pages: [
         { id: 2, slug: "на-свадьбу", title: "Свадьба", path: "/zvuk/%D0%BD%D0%B0-%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D1%83" },
       ],
     });
+  });
+
+  it.each([
+    ["draft", { title: "Звук" }],
+    ["published", { title: "Звук", href: "/zvuk" }],
+  ])("returns breadcrumb labels and links for a %s ancestor", async (status, crumb) => {
+    const req = request(docs.map((page) => {
+      if (page.id === 1) return { ...page, _status: status };
+      return { ...page, showBreadcrumbs: page.id === 2 };
+    }));
+    const { pages } = await publicIndex(req);
+    expect(pages.find((page: { id: number }) => page.id === 2)?.breadcrumbs).toEqual([crumb]);
   });
 });

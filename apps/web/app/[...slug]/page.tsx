@@ -83,14 +83,30 @@ export default async function Page({
   const bottomCta = page.bottom_cta ?? null;
   const canonical = getCanonical(siteUrl, page.path);
   const jsonLd = createJsonLd(page, canonical);
+  const heading = page.meta?.h1 ?? page.meta?.title ?? page.slug;
 
   return (
     <main className={styles.root}>
+      {page.breadcrumbs && (
+        <nav className={styles.breadcrumbs} aria-label="Хлебные крошки">
+          <ol>
+            <li><Link href="/">Главная</Link></li>
+            {page.breadcrumbs.map((crumb, index) => (
+              <li key={`${index}-${crumb.title}`}>
+                <span aria-hidden="true">/</span>
+                {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
+              </li>
+            ))}
+            <li>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{heading}</span>
+            </li>
+          </ol>
+        </nav>
+      )}
       <section className={styles.hero}>
         <span className={styles.eyebrow}>Технический продакшн</span>
-        <h1 className={styles.title}>
-          {page.meta?.h1 ?? page.meta?.title ?? page.slug}
-        </h1>
+        <h1 className={styles.title}>{heading}</h1>
         {page.meta?.description ? (
           <p className={styles.subtitle}>{page.meta.description}</p>
         ) : null}

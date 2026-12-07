@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { getPublicPages, resolvePageLink } from "./public-pages";
+import { getPublicPages, resolvePageLink, type Breadcrumb } from "./public-pages";
 
 export interface SEOPageMeta {
   title?: string
@@ -55,6 +55,7 @@ export interface SEOFAQItem extends Record<string, unknown> {
 export interface SEOPage extends Record<string, unknown> {
   slug: string
   path: string
+  breadcrumbs?: Breadcrumb[]
   meta?: SEOPageMeta
   content?: SEOContentBlock[]
   bottom_cta?: SEOCTABlock | null
@@ -237,6 +238,7 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
   return {
     slug: entry.slug,
     path: entry.path,
+    breadcrumbs: entry.breadcrumbs,
     meta: {
       title: asString(seo?.metaTitle) ?? entry.title,
       description: asString(seo?.metaDescription),

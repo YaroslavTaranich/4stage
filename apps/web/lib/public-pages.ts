@@ -2,11 +2,14 @@ import "server-only";
 
 import { cache } from "react";
 
+export type Breadcrumb = { title: string; href?: string };
+
 export type PublicPage = {
   id: number;
   slug: string;
   title: string;
   path: string;
+  breadcrumbs?: Breadcrumb[];
 };
 
 export const getPublicPages = cache(async (): Promise<PublicPage[]> => {

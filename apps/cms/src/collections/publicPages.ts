@@ -1,6 +1,13 @@
 import type { PayloadRequest } from "payload";
 
-type PublicPage = { id: number; slug: string; title: string; path: string };
+type Breadcrumb = { title: string; href?: string };
+type PublicPage = {
+  id: number;
+  slug: string;
+  title: string;
+  path: string;
+  breadcrumbs?: Breadcrumb[];
+};
 
 const reservedRoots = new Set([
   "_next", "api", "privacy-policy", "proposals", "robots.txt", "sitemap.xml",
@@ -23,10 +30,13 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     overrideAccess: true,
     pagination: false,
     req,
-    select: { parent: true, slug: true, title: true, _status: true },
+    select: { parent: true, slug: true, title: true, _status: true, showBreadcrumbs: true },
     sort: "id",
   });
-  const byID = new Map(docs.map((page) => [page.id, page]));
+  const byID = new Map(docs.map((page) => [page.id, {
+    ...page,
+    parentID: typeof page.parent === "object" ? page.parent?.id : page.parent,
+  }]));
   const paths = new Map<number, string | null>();
 
   function resolvePath(id: number): string | null {
@@ -37,9 +47,8 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     const page = byID.get(id);
     if (!page) return null;
 
-    const parent = typeof page.parent === "object" ? page.parent?.id : page.parent;
-    if (!page.slug || !isPageSegment(page.slug, parent == null)) return null;
-    const prefix = parent == null ? "" : resolvePath(parent);
+    if (!page.slug || !isPageSegment(page.slug, page.parentID == null)) return null;
+    const prefix = page.parentID == null ? "" : resolvePath(page.parentID);
     if (prefix == null) return null;
 
     const path = `${prefix}/${encodeURIComponent(page.slug)}`;
@@ -47,11 +56,26 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     return path;
   }
 
-  // An unpublished ancestor still supplies its URL segment.
-  return docs.flatMap(({ id, slug, title, _status }) => {
-    if (_status !== "published") return [];
-    const path = resolvePath(id);
-    return path ? [{ id, slug, title: title || slug, path }] : [];
+  return Array.from(byID.values()).flatMap((page) => {
+    if (page._status !== "published") return [];
+    const path = resolvePath(page.id);
+    if (!path) return [];
+
+    const { id, slug, title } = page;
+    const entry: PublicPage = { id, slug, title: title || slug, path };
+    if (!page.showBreadcrumbs) return [entry];
+
+    const crumbs: Breadcrumb[] = [];
+    let { parentID } = page;
+    while (parentID != null) {
+      const parent = byID.get(parentID);
+      if (!parent) break;
+      const href = parent._status === "published" ? resolvePath(parent.id) : null;
+      const label = parent.title || parent.slug;
+      crumbs.push(href ? { title: label, href } : { title: label });
+      parentID = parent.parentID;
+    }
+    return [{ ...entry, breadcrumbs: crumbs.reverse() }];
   });
 }
 
