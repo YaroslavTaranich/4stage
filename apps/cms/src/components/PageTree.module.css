@@ -1,0 +1,132 @@
+.heading {
+  margin-block: 1.5rem;
+}
+
+.tree,
+.branch {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree {
+  max-inline-size: 64rem;
+  margin-block-end: 2rem;
+}
+
+.branch {
+  margin-inline-start: clamp(0.5rem, 2vw, 1.25rem);
+  padding-inline-start: clamp(0.5rem, 2vw, 1.25rem);
+  border-inline-start: 1px solid var(--theme-elevation-200);
+  padding-block-start: 0.5rem;
+}
+
+.branch > li + li {
+  margin-block-start: 0.5rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 64px;
+  gap: 0.75rem;
+  padding-inline-end: 0.75rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+  background: var(--theme-elevation-0);
+}
+
+.row:focus-within,
+.row:hover {
+  border-color: var(--theme-elevation-400);
+}
+
+.pageLink {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  gap: 0.125rem;
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  color: var(--theme-elevation-900);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pageLink:hover .name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.name {
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.path {
+  color: var(--theme-elevation-650);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.published,
+.draft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.published {
+  color: light-dark(#197449, #74dba6);
+  background: light-dark(#e9f7ef, #16352a);
+  border-radius: 50%;
+}
+
+.draft {
+  color: var(--theme-elevation-650);
+}
+
+.published svg,
+.draft svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.addButton {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 6px;
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-900);
+  font-size: 1.75rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.addButton:hover {
+  background: var(--theme-elevation-200);
+}
+
+.pageLink:focus-visible,
+.addButton:focus-visible {
+  outline: 2px solid var(--theme-elevation-800);
+  outline-offset: 2px;
+}

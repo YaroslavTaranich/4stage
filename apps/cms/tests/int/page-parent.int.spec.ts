@@ -64,10 +64,12 @@ describe("Page tree", () => {
       pagination: false,
     }));
     const parent = html.querySelector('a[href="/admin/collections/pages/1"]')?.closest("li");
-    expect(parent?.querySelector('ul a[href="/admin/collections/pages/2"]')?.textContent)
+    expect(parent?.querySelector('ul a[href="/admin/collections/pages/2"] span')?.textContent)
       .toBe("Звук на свадьбу");
-    expect(parent?.querySelector('a[href="/admin/collections/pages/create?parent=1"]'))
-      .not.toBeNull();
+    expect(parent?.querySelector('a[href="/admin/collections/pages/create?parent=1"]')
+      ?.getAttribute("aria-label")).toBe("Добавить страницу в раздел «Звук»");
+    expect(parent?.querySelector('[role="img"][aria-label="Опубликовано"]')).not.toBeNull();
+    expect(parent?.querySelector('ul [role="img"][aria-label="Черновик"]')).not.toBeNull();
     expect(html.querySelector('a[href="/admin/collections/pages/create"]')).not.toBeNull();
   });
 });

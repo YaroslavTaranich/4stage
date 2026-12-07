@@ -2,8 +2,36 @@ import Link from "next/link";
 import type { ListViewServerProps } from "payload";
 
 import type { Page } from "../payload-types";
+import styles from "./PageTree.module.css";
 
 type TreePage = Pick<Page, "id" | "title" | "slug" | "parent" | "_status">;
+
+function PageStatus({ published }: { published: boolean }) {
+  const label = published ? "Опубликовано" : "Черновик";
+  return (
+    <span
+      className={published ? styles.published : styles.draft}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        {published ? (
+          <>
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 2.7 2.7L16 9.5" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        ) : (
+          <path
+            d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4.5a1 1 0 0 1 1-1ZM14 4v4h4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+      </svg>
+    </span>
+  );
+}
 
 export async function PageTree({
   payload, user, hasCreatePermission, newDocumentURL,
@@ -32,13 +60,39 @@ export async function PageTree({
 
   const visited = new Set<number>();
 
-  function addChildLink(page?: TreePage) {
-    if (!hasCreatePermission) return null;
-    const href = page ? `${newDocumentURL}?parent=${page.id}` : newDocumentURL;
+  function renderRow(page?: TreePage) {
+    const title = page ? page.title || page.slug || "Без названия" : "Главная";
+    const editURL = page
+      ? `${adminURL}/collections/pages/${page.id}`
+      : `${adminURL}/globals/home-page`;
+    const addURL = page ? `${newDocumentURL}?parent=${page.id}` : newDocumentURL;
+    const path = page ? page.slug && `/${page.slug}` : "/";
+    const pathId = `page-tree-path-${page?.id ?? "home"}`;
     return (
-      <Link href={href} aria-label={`Добавить страницу в раздел «${page?.title ?? "Главная"}»`}>
-        ＋
-      </Link>
+      <div className={styles.row}>
+        <Link
+          className={styles.pageLink}
+          href={editURL}
+          aria-label={title}
+          aria-describedby={path ? pathId : undefined}
+        >
+          <span className={styles.name}>{title}</span>
+          {path && <code id={pathId} className={styles.path}>{path}</code>}
+        </Link>
+        <div className={styles.actions}>
+          {page && <PageStatus published={page._status === "published"} />}
+          {hasCreatePermission && (
+            <Link
+              className={styles.addButton}
+              href={addURL}
+              aria-label={`Добавить страницу в раздел «${title}»`}
+              title="Добавить дочернюю страницу"
+            >
+              <span aria-hidden="true">+</span>
+            </Link>
+          )}
+        </div>
+      </div>
     );
   }
 
@@ -48,13 +102,8 @@ export async function PageTree({
     const nested = children.get(page.id);
     return (
       <li key={page.id}>
-        <Link href={`${adminURL}/collections/pages/${page.id}`}>
-          {page.title || page.slug || "Без названия"}
-        </Link>
-        {page.slug && <> · <code>/{page.slug}</code></>}
-        {" · "}{page._status === "published" ? "Опубликовано" : "Черновик"}{" · "}
-        {addChildLink(page)}
-        {nested?.length ? <ul>{nested.map(renderPage)}</ul> : null}
+        {renderRow(page)}
+        {nested?.length ? <ul className={styles.branch}>{nested.map(renderPage)}</ul> : null}
       </li>
     );
   }
@@ -64,12 +113,11 @@ export async function PageTree({
 
   return (
     <main className="gutter--left gutter--right">
-      <h1>Страницы</h1>
-      <ul>
+      <h1 className={styles.heading}>Страницы</h1>
+      <ul className={styles.tree}>
         <li>
-          <Link href={`${adminURL}/globals/home-page`}>Главная</Link>
-          {" · "}<code>/</code>{" · "}{addChildLink()}
-          <ul>{topLevel}{detached}</ul>
+          {renderRow()}
+          {docs.length > 0 && <ul className={styles.branch}>{topLevel}{detached}</ul>}
         </li>
       </ul>
     </main>
