@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
@@ -35,12 +35,47 @@ export const Pages: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "updatedAt"],
+    components: { views: { list: { Component: "./components/PageTree#PageTree" } } },
   },
   versions: {
     drafts: true,
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    beforeChange: [async ({ data, originalDoc, req }) => {
+      if (data.parent === undefined) return data;
+
+      const visited = new Set<number>(originalDoc ? [originalDoc.id] : []);
+      let { parent } = data;
+      while (parent != null) {
+        const id: number = typeof parent === "object" ? parent.id : parent;
+        if (visited.has(id)) {
+          throw new APIError("Выбранная родительская страница образует цикл.", 400);
+        }
+        visited.add(id);
+
+        // Each lookup provides the ID needed for the next ancestor.
+        // eslint-disable-next-line no-await-in-loop
+        const ancestor = await req.payload.findByID({
+          collection: "pages",
+          id,
+          depth: 0,
+          draft: true,
+          disableErrors: true,
+          overrideAccess: false,
+          req,
+          select: { parent: true },
+        });
+        if (!ancestor) {
+          throw new APIError("Родительская страница не найдена.", 400);
+        }
+        parent = ancestor.parent;
+      }
+
+      return data;
+    }],
   },
   fields: [
     { name: "title", type: "text", required: true },
@@ -51,6 +86,17 @@ export const Pages: CollectionConfig = {
       unique: true,
       index: true,
       admin: { components: { afterInput: ["./components/PublishedPageLink#PublishedPageLink"] } },
+    },
+    {
+      name: "parent",
+      label: "Родительская страница",
+      type: "relationship",
+      relationTo: "pages",
+      index: true,
+      admin: {
+        description: "Пустое поле размещает страницу под главной.",
+        components: { beforeInput: ["./components/PrefillPageParent#PrefillPageParent"] },
+      },
     },
     {
       name: "seo",

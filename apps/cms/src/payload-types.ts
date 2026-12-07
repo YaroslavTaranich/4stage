@@ -186,6 +186,10 @@ export interface Page {
   id: number;
   title: string;
   slug: string;
+  /**
+   * Пустое поле размещает страницу под главной.
+   */
+  parent?: (number | null) | Page;
   seo?: {
     metaTitle?: string | null;
     metaDescription?: string | null;
@@ -440,6 +444,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  parent?: T;
   seo?:
     | T
     | {
