@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+
+import { Pages } from "../../src/collections/Pages";
+import { HomePage } from "../../src/globals/HomePage";
+
+function layout(config: Pick<typeof Pages, "fields">) {
+  const field = config.fields.find((item) => item.type === "blocks" && item.name === "layout");
+  if (field?.type !== "blocks") throw new Error("Missing page layout");
+  return field;
+}
+
+describe("Page block catalogue", () => {
+  it("offers the same blocks on the home page and on nested pages", () => {
+    const slugs = (config: Pick<typeof Pages, "fields">) =>
+      layout(config).blocks.map((block) => block.slug);
+
+    expect(slugs(Pages)).toEqual(slugs(HomePage));
+    expect(slugs(Pages)).toEqual(expect.arrayContaining([
+      "hero", "section", "gallery", "services", "stats", "leadForm", "shortCta", "faq", "links",
+    ]));
+  });
+
+  it("rejects publishing a page without filled blocks", async () => {
+    const hook = Pages.hooks?.beforeChange?.[0];
+    if (!hook) throw new Error("Missing publication validation");
+    const args: Parameters<typeof hook>[0] = {
+      collection: {} as Parameters<typeof hook>[0]["collection"],
+      context: {},
+      data: { _status: "published", layout: [] },
+      operation: "create",
+      req: {} as Parameters<typeof hook>[0]["req"],
+    };
+
+    await expect(hook(args)).rejects.toThrow();
+    await expect(hook({ ...args, data: { _status: "draft", layout: [] } })).resolves.toEqual({
+      _status: "draft", layout: [],
+    });
+  });
+});

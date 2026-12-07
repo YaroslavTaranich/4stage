@@ -1,6 +1,10 @@
-.root {
+.stack {
   display: grid;
   gap: 20px;
+}
+
+.slot:empty {
+  display: none;
 }
 
 .hero {
@@ -121,6 +125,15 @@
   border-radius: 14px;
   padding: 16px;
   background: var(--surface-soft);
+}
+
+.cardImage {
+  width: auto;
+  max-width: 100%;
+  height: 72px;
+  object-fit: contain;
+  object-position: left center;
+  margin-bottom: 12px;
 }
 
 .cardTitle {

@@ -1,5 +1,4 @@
 .section {
-  margin-top: 24px;
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 20px;
@@ -14,4 +13,18 @@
 .paragraphs {
   display: grid;
   gap: 10px;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown p + p {
+  margin-top: 10px;
 }

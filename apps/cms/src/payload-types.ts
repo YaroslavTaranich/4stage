@@ -212,7 +212,27 @@ export interface Page {
   layout?:
     | (
         | {
+            eyebrow?: string | null;
+            title: string;
+            description?: string | null;
+            actions?:
+              | {
+                  label?: string | null;
+                  page: number | Page;
+                  style?: ('primary' | 'secondary') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
             h2?: string | null;
+            /**
+             * Поддерживает Markdown. Сюда можно вставить состав комплекта.
+             */
+            markdown?: string | null;
             paragraphs?:
               | {
                   text: string;
@@ -225,13 +245,88 @@ export interface Page {
           }
         | {
             title?: string | null;
+            images?: (number | Media)[] | null;
             category?: string | null;
             context?: string | null;
             variant?: string | null;
-            images?: (number | Media)[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'gallery';
+          }
+        | {
+            title: string;
+            description?: string | null;
+            items?:
+              | {
+                  title: string;
+                  text: string;
+                  image?: (number | null) | Media;
+                  page?: (number | null) | Page;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'services';
+          }
+        | {
+            items?:
+              | {
+                  value: string;
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stats';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            buttonLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'leadForm';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            buttonLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'shortCta';
+          }
+        | {
+            title?: string | null;
+            items?:
+              | {
+                  question: string;
+                  answer: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            title?: string | null;
+            pages?: (number | Page)[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'links';
+          }
+        | {
+            title?: string | null;
+            description?: string | null;
+            buttonLabel?: string | null;
+            intent?: string | null;
+            variant?: string | null;
+            formVariant?: ('short' | 'extended') | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'cta';
           }
         | {
             title?: string | null;
@@ -240,27 +335,14 @@ export interface Page {
             blockName?: string | null;
             blockType: 'proposals';
           }
-        | {
-            title?: string | null;
-            intent?: string | null;
-            variant?: string | null;
-            /**
-             * Вариант формы заявки для CTA-блока
-             */
-            formVariant?: ('short' | 'extended') | null;
-            id?: string | null;
-            blockName?: string | null;
-            blockType: 'cta';
-          }
       )[]
     | null;
   bottomCta?: {
     title?: string | null;
+    description?: string | null;
+    buttonLabel?: string | null;
     intent?: string | null;
     variant?: string | null;
-    /**
-     * Вариант формы заявки для CTA-блока
-     */
     formVariant?: ('short' | 'extended') | null;
   };
   faq?:
@@ -462,10 +544,28 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        hero?:
+          | T
+          | {
+              eyebrow?: T;
+              title?: T;
+              description?: T;
+              actions?:
+                | T
+                | {
+                    label?: T;
+                    page?: T;
+                    style?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         section?:
           | T
           | {
               h2?: T;
+              markdown?: T;
               paragraphs?:
                 | T
                 | {
@@ -479,10 +579,92 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               title?: T;
+              images?: T;
               category?: T;
               context?: T;
               variant?: T;
-              images?: T;
+              id?: T;
+              blockName?: T;
+            };
+        services?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    image?: T;
+                    page?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stats?:
+          | T
+          | {
+              items?:
+                | T
+                | {
+                    value?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        leadForm?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        shortCta?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              title?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        links?:
+          | T
+          | {
+              title?: T;
+              pages?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              intent?: T;
+              variant?: T;
+              formVariant?: T;
               id?: T;
               blockName?: T;
             };
@@ -494,21 +676,13 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
-        cta?:
-          | T
-          | {
-              title?: T;
-              intent?: T;
-              variant?: T;
-              formVariant?: T;
-              id?: T;
-              blockName?: T;
-            };
       };
   bottomCta?:
     | T
     | {
         title?: T;
+        description?: T;
+        buttonLabel?: T;
         intent?: T;
         variant?: T;
         formVariant?: T;
@@ -630,9 +804,6 @@ export interface HomePage {
         description?: string | null;
         actions?:
           | {
-              /**
-               * Optional custom button label. If empty, page title will be used.
-               */
               label?: string | null;
               page: number | Page;
               style?: ('primary' | 'secondary') | null;
@@ -644,23 +815,30 @@ export interface HomePage {
         blockType: 'hero';
       }
     | {
-        title?: string | null;
-        category?: string | null;
-        context?: string | null;
-        variant?: string | null;
-        images?: (number | Media)[] | null;
+        h2?: string | null;
+        /**
+         * Поддерживает Markdown. Сюда можно вставить состав комплекта.
+         */
+        markdown?: string | null;
+        paragraphs?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
         blockName?: string | null;
-        blockType: 'gallery';
+        blockType: 'section';
       }
     | {
         title?: string | null;
-        description?: string | null;
-        intent?: string | null;
-        formVariant?: ('short' | 'extended') | null;
+        images?: (number | Media)[] | null;
+        category?: string | null;
+        context?: string | null;
+        variant?: string | null;
         id?: string | null;
         blockName?: string | null;
-        blockType: 'cta';
+        blockType: 'gallery';
       }
     | {
         title: string;
@@ -669,6 +847,8 @@ export interface HomePage {
           | {
               title: string;
               text: string;
+              image?: (number | null) | Media;
+              page?: (number | null) | Page;
               id?: string | null;
             }[]
           | null;
@@ -687,6 +867,60 @@ export interface HomePage {
         id?: string | null;
         blockName?: string | null;
         blockType: 'stats';
+      }
+    | {
+        title?: string | null;
+        description?: string | null;
+        buttonLabel?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'leadForm';
+      }
+    | {
+        title?: string | null;
+        description?: string | null;
+        buttonLabel?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'shortCta';
+      }
+    | {
+        title?: string | null;
+        items?:
+          | {
+              question: string;
+              answer: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'faq';
+      }
+    | {
+        title?: string | null;
+        pages?: (number | Page)[] | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'links';
+      }
+    | {
+        title?: string | null;
+        description?: string | null;
+        buttonLabel?: string | null;
+        intent?: string | null;
+        variant?: string | null;
+        formVariant?: ('short' | 'extended') | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'cta';
+      }
+    | {
+        title?: string | null;
+        proposals: (number | Proposal)[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'proposals';
       }
   )[];
   updatedAt?: string | null;
@@ -738,24 +972,28 @@ export interface HomePageSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        section?:
+          | T
+          | {
+              h2?: T;
+              markdown?: T;
+              paragraphs?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         gallery?:
           | T
           | {
               title?: T;
+              images?: T;
               category?: T;
               context?: T;
               variant?: T;
-              images?: T;
-              id?: T;
-              blockName?: T;
-            };
-        cta?:
-          | T
-          | {
-              title?: T;
-              description?: T;
-              intent?: T;
-              formVariant?: T;
               id?: T;
               blockName?: T;
             };
@@ -769,6 +1007,8 @@ export interface HomePageSelect<T extends boolean = true> {
                 | {
                     title?: T;
                     text?: T;
+                    image?: T;
+                    page?: T;
                     id?: T;
                   };
               id?: T;
@@ -784,6 +1024,66 @@ export interface HomePageSelect<T extends boolean = true> {
                     text?: T;
                     id?: T;
                   };
+              id?: T;
+              blockName?: T;
+            };
+        leadForm?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        shortCta?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              title?: T;
+              items?:
+                | T
+                | {
+                    question?: T;
+                    answer?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        links?:
+          | T
+          | {
+              title?: T;
+              pages?: T;
+              id?: T;
+              blockName?: T;
+            };
+        cta?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              buttonLabel?: T;
+              intent?: T;
+              variant?: T;
+              formVariant?: T;
+              id?: T;
+              blockName?: T;
+            };
+        proposals?:
+          | T
+          | {
+              title?: T;
+              proposals?: T;
               id?: T;
               blockName?: T;
             };

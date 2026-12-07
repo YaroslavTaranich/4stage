@@ -15,7 +15,8 @@ type CTAFormProps = {
   page: string;
   intent?: string;
   title?: string;
-  variant?: string;
+  description?: string;
+  buttonLabel?: string;
   expanded?: boolean;
 };
 
@@ -23,6 +24,8 @@ export default function CTAForm({
   page,
   intent,
   title,
+  description,
+  buttonLabel = "Оставить заявку",
   expanded = false,
 }: CTAFormProps) {
   const [name, setName] = useState("");
@@ -119,10 +122,11 @@ export default function CTAForm({
 
   return (
     <section
-      aria-label="CTA form"
+      aria-label={title ?? "Форма заявки"}
       className={styles.wrapper}
     >
-      {title ? <h3 className={styles.title}>{title}</h3> : null}
+      {title ? <h2 className={styles.title}>{title}</h2> : null}
+      {description && <p className={styles.description}>{description}</p>}
       {status === "success" ? (
         <p className={styles.successText}>
           Заявка отправлена. Мы свяжемся с вами.
@@ -214,7 +218,7 @@ export default function CTAForm({
               type="submit"
               disabled={status === "submitting"}
             >
-              {status === "submitting" ? "Отправляем..." : "Оставить заявку"}
+              {status === "submitting" ? "Отправляем..." : buttonLabel}
             </Button>
           </div>
         </form>

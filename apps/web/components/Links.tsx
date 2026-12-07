@@ -1,27 +1,27 @@
 import Link from "next/link";
-import type { RelatedPagesItem } from "lib/api";
+import type { PageLink } from "lib/page-blocks";
 
 import styles from "./Links.module.css";
 
 type LinksProps = {
-  related: RelatedPagesItem[];
+  title?: string;
+  related: PageLink[];
 };
 
-export default function Links({ related }: LinksProps) {
-  const items = related.slice(0, 6);
-  if (!items.length) return null;
+export default function Links({ title = "Похожие страницы", related }: LinksProps) {
+  if (!related.length) return null;
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.title}>Похожие страницы</h2>
+      <h2 className={styles.title}>{title}</h2>
       <div className={styles.container}>
-        {items.map(({ href, title }) => (
+        {related.map(({ href, title: label }) => (
           <Link
             key={href}
             href={href}
             className={styles.link}
           >
-            {title}
+            {label}
           </Link>
         ))}
       </div>

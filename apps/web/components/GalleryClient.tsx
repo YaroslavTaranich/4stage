@@ -19,9 +19,10 @@ type GalleryClientImage = {
 type GalleryClientProps = {
   title?: string;
   images: GalleryClientImage[];
+  unoptimized?: boolean;
 };
 
-export default function GalleryClient({ title, images }: GalleryClientProps) {
+export default function GalleryClient({ title, images, unoptimized }: GalleryClientProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
@@ -183,6 +184,7 @@ export default function GalleryClient({ title, images }: GalleryClientProps) {
                   sizes="(max-width: 980px) 100vw, 320px"
                   className={styles.image}
                   loading="lazy"
+                  unoptimized={unoptimized}
                 />
               </div>
             </button>

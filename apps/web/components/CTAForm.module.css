@@ -37,3 +37,6 @@
     grid-template-columns: 1fr;
   }
 }
+.description {
+  margin-bottom: 16px;
+}

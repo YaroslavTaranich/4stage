@@ -1,14 +1,20 @@
-import type { SEOSectionBlock } from "lib/api";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 import styles from "./Section.module.css";
 
 type SectionProps = {
   h2?: string;
   paragraphs?: string[];
+  markdown?: string;
 };
 
-export default function Section({ h2, paragraphs }: SectionProps) {
-  if (!h2 && (!paragraphs || paragraphs.length === 0)) return null;
+const markdownComponents: Components = {
+  h1: ({ children }) => <h2>{children}</h2>,
+};
+
+export default function Section({ h2, paragraphs, markdown }: SectionProps) {
+  if (!h2 && !markdown && !paragraphs?.length) return null;
 
   return (
     <section className={styles.section}>
@@ -20,9 +26,17 @@ export default function Section({ h2, paragraphs }: SectionProps) {
           ))}
         </div>
       ) : null}
+      {markdown && (
+        <div className={styles.markdown}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={markdownComponents}
+            skipHtml
+          >
+            {markdown}
+          </ReactMarkdown>
+        </div>
+      )}
     </section>
   );
 }
-
-// Backward-compat export for any future direct block usage.
-export type { SEOSectionBlock };

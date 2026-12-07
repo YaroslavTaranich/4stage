@@ -2,36 +2,19 @@ import {
   APIError, type CollectionConfig, type PayloadRequest, type RelationshipField,
 } from "payload";
 
+import { faqFields, legacyCTAFields, pageLayout, validatePageLayout } from "../blocks/pageBlocks";
+
 import { getPublicPages, isPageSegment } from "./publicPages";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
   { name: "metaDescription", type: "textarea" },
-  { name: "h1", type: "text" },
-  { name: "ogTitle", type: "text" },
-  { name: "ogDescription", type: "textarea" },
-  { name: "canonicalUrl", type: "text" },
-  { name: "robots", type: "text" },
-  { name: "schema", type: "json" },
-];
-
-const ctaFields: CollectionConfig["fields"] = [
-  { name: "title", type: "text" },
-  { name: "intent", type: "text" },
-  { name: "variant", type: "text" },
-  {
-    name: "formVariant",
-    type: "select",
-    required: false,
-    defaultValue: "short",
-    options: [
-      { label: "Короткая", value: "short" },
-      { label: "Расширенная", value: "extended" },
-    ],
-    admin: {
-      description: "Вариант формы заявки для CTA-блока",
-    },
-  },
+  { name: "h1", type: "text", admin: { hidden: true } },
+  { name: "ogTitle", type: "text", admin: { hidden: true } },
+  { name: "ogDescription", type: "textarea", admin: { hidden: true } },
+  { name: "canonicalUrl", type: "text", admin: { hidden: true } },
+  { name: "robots", type: "text", admin: { hidden: true } },
+  { name: "schema", type: "json", admin: { hidden: true } },
 ];
 
 export const Pages: CollectionConfig = {
@@ -68,6 +51,11 @@ export const Pages: CollectionConfig = {
       const parentValue = data.parent === undefined ? originalDoc?.parent : data.parent;
       if (slug && !isPageSegment(slug, parentValue == null)) {
         throw new APIError("Адрес должен быть одним сегментом и не совпадать с системным адресом.", 400);
+      }
+      if (data._status === "published" || (
+        data._status === undefined && originalDoc?._status === "published" && data.layout !== undefined
+      )) {
+        validatePageLayout(data.layout === undefined ? originalDoc?.layout : data.layout);
       }
       if (data.parent === undefined) return data;
 
@@ -142,68 +130,36 @@ export const Pages: CollectionConfig = {
       type: "group",
       fields: seoFields,
     },
-    {
-      name: "layout",
-      type: "blocks",
-      blocks: [
-        {
-          slug: "section",
-          fields: [
-            { name: "h2", type: "text" },
-            {
-              name: "paragraphs",
-              type: "array",
-              fields: [{ name: "text", type: "textarea", required: true }],
-            },
-          ],
-        },
-        {
-          slug: "gallery",
-          fields: [
-            { name: "title", type: "text" },
-            { name: "category", type: "text" },
-            { name: "context", type: "text" },
-            { name: "variant", type: "text" },
-            {
-              name: "images",
-              type: "relationship",
-              relationTo: "media",
-              hasMany: true,
-            },
-          ],
-        },
-        {
-          slug: "proposals",
-          labels: { singular: "Предложения", plural: "Предложения" },
-          fields: [
-            { name: "title", label: "Заголовок", type: "text" },
-            { name: "proposals", label: "Предложения", type: "relationship", relationTo: "proposals", hasMany: true, required: true },
-          ],
-        },
-        {
-          slug: "cta",
-          fields: ctaFields,
-        },
-      ],
-    },
+    pageLayout,
     {
       name: "bottomCta",
+      label: "Ранее сохранённая нижняя форма",
       type: "group",
-      fields: ctaFields,
+      fields: legacyCTAFields,
+      admin: {
+        condition: (data) => {
+          const form = data?.bottomCta;
+          if (!form) return false;
+          const { formVariant, title, intent, variant, description, buttonLabel } = form;
+          return formVariant === "extended"
+            || [title, intent, variant, description, buttonLabel].some(Boolean);
+        },
+      },
     },
     {
       name: "faq",
+      label: "Ранее сохранённые вопросы и ответы",
       type: "array",
-      fields: [
-        { name: "question", type: "text", required: true },
-        { name: "answer", type: "textarea", required: true },
-      ],
+      fields: faqFields,
+      admin: { condition: (data) => Boolean(data?.faq?.length) },
     },
     {
       name: "relatedPages",
+      label: "Ранее сохранённые ссылки",
       type: "relationship",
       relationTo: "pages",
       hasMany: true,
+      admin: { condition: (data) => Boolean(data?.relatedPages?.length) },
     },
   ],
 };

@@ -1,27 +1,19 @@
-import type { SEOFAQItem, SEOPage } from "lib/api";
+import type { SEOPage } from "lib/api";
+import type { FAQItem } from "lib/page-blocks";
 
 function asString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function toFaqItems(faq: SEOFAQItem[] | undefined) {
-  if (!faq?.length) return [];
-
-  return faq
-    .map((item) => {
-      const question = asString(item.question) ?? asString(item.q);
-      const answer = asString(item.answer) ?? asString(item.a);
-      if (!question || !answer) return null;
-      return {
-        "@type": "Question",
-        name: question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: answer,
-        },
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null);
+function toFaqItems(faq: FAQItem[]) {
+  return faq.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: answer,
+    },
+  }));
 }
 
 export function createJsonLd(page: SEOPage, canonicalUrl: string): object[] {
