@@ -23,9 +23,8 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     overrideAccess: true,
     pagination: false,
     req,
-    select: { parent: true, slug: true, title: true },
+    select: { parent: true, slug: true, title: true, _status: true },
     sort: "id",
-    where: { _status: { equals: "published" } },
   });
   const byID = new Map(docs.map((page) => [page.id, page]));
   const paths = new Map<number, string | null>();
@@ -48,7 +47,9 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     return path;
   }
 
-  return docs.flatMap(({ id, slug, title }) => {
+  // An unpublished ancestor still supplies its URL segment.
+  return docs.flatMap(({ id, slug, title, _status }) => {
+    if (_status !== "published") return [];
     const path = resolvePath(id);
     return path ? [{ id, slug, title: title || slug, path }] : [];
   });

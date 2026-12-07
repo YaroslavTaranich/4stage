@@ -4,12 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { Pages } from "../../src/collections/Pages";
 
 const docs = [
-  { id: 1, title: "Звук", slug: "zvuk", parent: null },
-  { id: 2, title: "Свадьба", slug: "на-свадьбу", parent: 1 },
-  { id: 3, title: "Скрытая ветка", slug: "hidden", parent: 99 },
-  { id: 4, title: "Скрытый потомок", slug: "hidden-child", parent: 3 },
-  { id: 5, title: "Цикл", slug: "cycle", parent: 6 },
-  { id: 6, title: "Цикл", slug: "loop", parent: 5 },
+  { id: 1, title: "Звук", slug: "zvuk", parent: null, _status: "draft" },
+  { id: 2, title: "Свадьба", slug: "на-свадьбу", parent: 1, _status: "published" },
+  { id: 3, title: "Нет родителя", slug: "hidden", parent: 99, _status: "published" },
+  { id: 4, title: "Черновик", slug: "draft-child", parent: 2, _status: "draft" },
+  { id: 5, title: "Цикл", slug: "cycle", parent: 6, _status: "published" },
+  { id: 6, title: "Цикл", slug: "loop", parent: 5, _status: "published" },
 ];
 
 function request() {
@@ -18,21 +18,20 @@ function request() {
 }
 
 describe("Published page hierarchy", () => {
-  it("only exposes pages with a complete published ancestry to anonymous readers", async () => {
+  it("lets anonymous readers open a published child of an unpublished parent", async () => {
     const req = request();
     expect(await Pages.access?.read?.({ req })).toEqual({
       _status: { equals: "published" },
-      id: { in: [1, 2] },
+      id: { in: [2] },
     });
     expect(req.payload.find).toHaveBeenCalledWith(expect.objectContaining({
       draft: false,
       overrideAccess: true,
       pagination: false,
-      where: { _status: { equals: "published" } },
     }));
   });
 
-  it("returns encoded nested paths without exposing incomplete branches", async () => {
+  it("keeps the unpublished parent in the URL while hiding its document", async () => {
     const endpoint = Pages.endpoints && Pages.endpoints.find(
       (item) => item.path === "/public-index",
     );
@@ -41,7 +40,6 @@ describe("Published page hierarchy", () => {
 
     expect(await result.json()).toEqual({
       pages: [
-        { id: 1, slug: "zvuk", title: "Звук", path: "/zvuk" },
         { id: 2, slug: "на-свадьбу", title: "Свадьба", path: "/zvuk/%D0%BD%D0%B0-%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D1%83" },
       ],
     });
