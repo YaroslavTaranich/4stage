@@ -22,7 +22,9 @@ export function isPageSegment(slug: string, root: boolean): boolean {
     && (!root || !reservedRoots.has(slug.toLowerCase()));
 }
 
-async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
+type PublicPageIndex = { pages: PublicPage[]; homeMigrated?: true };
+
+async function loadPublicPages(req: PayloadRequest): Promise<PublicPageIndex> {
   const { docs } = await req.payload.find({
     collection: "pages",
     depth: 0,
@@ -30,7 +32,9 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     overrideAccess: true,
     pagination: false,
     req,
-    select: { parent: true, slug: true, title: true, _status: true, showBreadcrumbs: true },
+    select: {
+      parent: true, siteRoot: true, slug: true, title: true, _status: true, showBreadcrumbs: true,
+    },
     sort: "id",
   });
   const byID = new Map(docs.map((page) => [page.id, {
@@ -46,30 +50,35 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     paths.set(id, null);
     const page = byID.get(id);
     if (!page) return null;
+    if (page.siteRoot === "home") {
+      paths.set(id, "/");
+      return "/";
+    }
 
-    if (!page.slug || !isPageSegment(page.slug, page.parentID == null)) return null;
     const prefix = page.parentID == null ? "" : resolvePath(page.parentID);
     if (prefix == null) return null;
+    const root = prefix === "" || prefix === "/";
+    if (!page.slug || !isPageSegment(page.slug, root)) return null;
 
-    const path = `${prefix}/${encodeURIComponent(page.slug)}`;
+    const path = `${root ? "" : prefix}/${encodeURIComponent(page.slug)}`;
     paths.set(id, path);
     return path;
   }
 
-  return Array.from(byID.values()).flatMap((page) => {
+  const pages = Array.from(byID.values()).flatMap((page) => {
     if (page._status !== "published") return [];
     const path = resolvePath(page.id);
     if (!path) return [];
 
     const { id, slug, title } = page;
     const entry: PublicPage = { id, slug, title: title || slug, path };
-    if (!page.showBreadcrumbs) return [entry];
+    if (page.siteRoot === "home" || !page.showBreadcrumbs) return [entry];
 
     const crumbs: Breadcrumb[] = [];
     let { parentID } = page;
     while (parentID != null) {
       const parent = byID.get(parentID);
-      if (!parent) break;
+      if (!parent || parent.siteRoot === "home") break;
       const href = parent._status === "published" ? resolvePath(parent.id) : null;
       const label = parent.title || parent.slug;
       crumbs.push(href ? { title: label, href } : { title: label });
@@ -77,15 +86,20 @@ async function loadPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
     }
     return [{ ...entry, breadcrumbs: crumbs.reverse() }];
   });
+  return docs.some((page) => page.siteRoot === "home") ? { pages, homeMigrated: true } : { pages };
 }
 
-const requestIndexes = new WeakMap<PayloadRequest, Promise<PublicPage[]>>();
+const requestIndexes = new WeakMap<PayloadRequest, Promise<PublicPageIndex>>();
 
-export function getPublicPages(req: PayloadRequest): Promise<PublicPage[]> {
+export function getPublicPageIndex(req: PayloadRequest): Promise<PublicPageIndex> {
   const existing = requestIndexes.get(req);
   if (existing) return existing;
 
   const index = loadPublicPages(req);
   requestIndexes.set(req, index);
   return index;
+}
+
+export async function getPublicPages(req: PayloadRequest) {
+  return (await getPublicPageIndex(req)).pages;
 }

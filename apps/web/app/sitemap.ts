@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { getPublicPages } from "lib/public-pages";
+import { getPublicPageIndex } from "lib/public-pages";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +18,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const pages = await getPublicPages();
-    return [...staticPages, ...pages.map((page) => ({ url: `${siteUrl}${page.path}` }))];
+    const { pages, homeMigrated } = await getPublicPageIndex();
+    const entries = homeMigrated ? staticPages.slice(1) : staticPages;
+    return [...entries, ...pages.map((page) => ({ url: `${siteUrl}${page.path}` }))];
   } catch {
     return staticPages;
   }

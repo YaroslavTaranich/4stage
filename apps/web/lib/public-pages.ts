@@ -12,7 +12,7 @@ export type PublicPage = {
   breadcrumbs?: Breadcrumb[];
 };
 
-export const getPublicPages = cache(async (): Promise<PublicPage[]> => {
+export const getPublicPageIndex = cache(async () => {
   const baseUrl = process.env.PAYLOAD_URL?.trim();
   if (!baseUrl) throw new Error("Missing required environment variable: PAYLOAD_URL");
 
@@ -26,9 +26,12 @@ export const getPublicPages = cache(async (): Promise<PublicPage[]> => {
   });
   if (!response.ok) throw new Error(`Failed to load public pages: ${response.status}`);
 
-  const data = await response.json() as { pages: PublicPage[] };
-  return data.pages;
+  return await response.json() as { pages: PublicPage[]; homeMigrated?: true };
 });
+
+export async function getPublicPages() {
+  return (await getPublicPageIndex()).pages;
+}
 
 export function resolvePageLink(
   pages: PublicPage[],
@@ -42,5 +45,5 @@ export function resolvePageLink(
 
 export function resolveFallbackPath(pages: PublicPage[], href: string): string | undefined {
   if (href === "/") return href;
-  return pages.find((page) => `/${encodeURIComponent(page.slug)}` === href)?.path;
+  return pages.find((page) => page.path !== "/" && `/${encodeURIComponent(page.slug)}` === href)?.path;
 }

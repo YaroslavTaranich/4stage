@@ -7,7 +7,7 @@ import {
 } from "../blocks/pageBlocks";
 import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaBundles";
 
-import { getPublicPages, isPageSegment } from "./publicPages";
+import { getPublicPageIndex, getPublicPages, isPageSegment } from "./publicPages";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
@@ -25,12 +25,16 @@ export const Pages: CollectionConfig = {
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "updatedAt"],
-    components: { views: { list: { Component: "./components/PageTree#PageTree" } } },
+    components: {
+      views: { list: { Component: "./components/PageTree#PageTree" } },
+      edit: { UnpublishButton: "./components/PageUnpublishButton#PageUnpublishButton" },
+    },
   },
   versions: {
     drafts: true,
   },
   access: {
+    delete: ({ req }) => Boolean(req.user) && { siteRoot: { exists: false } },
     read: async ({ req }) => {
       if (req.user) return true;
       const pages = await getPublicPages(req);
@@ -44,14 +48,31 @@ export const Pages: CollectionConfig = {
     path: "/public-index",
     method: "get",
     handler: async (req) => Response.json(
-      { pages: await getPublicPages(req) },
+      await getPublicPageIndex(req),
       { headers: { "Cache-Control": "no-store" } },
     ),
   }],
   hooks: {
-    beforeChange: [async ({ data, originalDoc, req }) => {
+    beforeOperation: [({ args, context, operation }) => {
+      if (operation === "update" || operation === "updateByID" || operation === "restoreVersion") {
+        context.savingPageDraft = args.draft === true;
+        context.unpublishingPage = "unpublishAllLocales" in args
+          && String(args.unpublishAllLocales) === "true";
+      }
+    }],
+    beforeChange: [async ({ context, data, originalDoc, req }) => {
       const slug = data.slug ?? originalDoc?.slug;
       const parentValue = data.parent === undefined ? originalDoc?.parent : data.parent;
+      const isHome = (originalDoc?.siteRoot ?? data.siteRoot) === "home";
+      if (isHome && (context.unpublishingPage || (
+        data._status === "draft" && !context.savingPageDraft
+      ))) {
+        throw new APIError("Главную страницу нельзя снять с публикации.", 400);
+      }
+      if (isHome && parentValue != null) {
+        throw new APIError("У главной страницы не может быть родителя.", 400);
+      }
+      if (isHome) data.siteRoot = "home";
       if (slug && !isPageSegment(slug, parentValue == null)) {
         throw new APIError("Адрес должен быть одним сегментом и не совпадать с системным адресом.", 400);
       }
@@ -70,7 +91,11 @@ export const Pages: CollectionConfig = {
             req,
             select: { layout: true, _status: true },
           });
-          await validatePageBundles(layout, previous?._status === "published" ? previous.layout : null);
+          const previousLayout = previous?._status === "published" ? previous.layout : null;
+          const legacy = isHome && !originalDoc
+            ? await req.payload.findGlobal({ slug: "home-page", depth: 0, req })
+            : null;
+          await validatePageBundles(layout, legacy?.layout ?? previousLayout);
         }
       }
       if (data.parent === undefined) return data;
@@ -94,10 +119,16 @@ export const Pages: CollectionConfig = {
           disableErrors: true,
           overrideAccess: false,
           req,
-          select: { parent: true },
+          select: { parent: true, siteRoot: true },
         });
         if (!ancestor) {
           throw new APIError("Родительская страница не найдена.", 400);
+        }
+        if (ancestor.siteRoot === "home" && visited.size === (originalDoc ? 2 : 1)) {
+          if (slug && !isPageSegment(slug, true)) {
+            throw new APIError("Адрес совпадает с системным адресом.", 400);
+          }
+          data.parent = null;
         }
         parent = ancestor.parent;
       }
@@ -107,6 +138,14 @@ export const Pages: CollectionConfig = {
   },
   fields: [
     { name: "title", type: "text", required: true },
+    {
+      name: "siteRoot",
+      type: "select",
+      options: ["home"],
+      unique: true,
+      admin: { hidden: true },
+      access: { create: () => false, update: () => false },
+    },
     {
       name: "slug",
       type: "text",

@@ -4,7 +4,7 @@ import type { ListViewServerProps } from "payload";
 import type { Page } from "../payload-types";
 import styles from "./PageTree.module.css";
 
-type TreePage = Pick<Page, "id" | "title" | "slug" | "parent" | "_status">;
+type TreePage = Pick<Page, "id" | "title" | "slug" | "parent" | "_status" | "siteRoot">;
 
 function PageStatus({ published }: { published: boolean }) {
   const label = published ? "Опубликовано" : "Черновик";
@@ -43,29 +43,33 @@ export async function PageTree({
     overrideAccess: false,
     pagination: false,
     user,
-    select: { title: true, slug: true, parent: true, _status: true },
+    select: { title: true, slug: true, parent: true, _status: true, siteRoot: true },
     sort: "title",
   });
   const adminURL = payload.config.routes.admin;
+  const home = docs.find((page) => page.siteRoot === "home");
   const pages = new Map(docs.map((page) => [page.id, page]));
   const children = new Map<number | null, TreePage[]>();
 
   for (const page of docs) {
+    if (page.id === home?.id) continue;
     const parent = typeof page.parent === "object" ? page.parent?.id : page.parent;
-    const key = parent != null && pages.has(parent) ? parent : null;
+    const key = parent != null && parent !== home?.id && pages.has(parent) ? parent : null;
     const siblings = children.get(key) ?? [];
     siblings.push(page);
     children.set(key, siblings);
   }
 
-  const visited = new Set<number>();
+  const visited = new Set<number>(home ? [home.id] : []);
 
   function renderRow(page?: TreePage, path = "/") {
     const title = page ? page.title || page.slug || "Без названия" : "Главная";
     const editURL = page
       ? `${adminURL}/collections/pages/${page.id}`
       : `${adminURL}/globals/home-page`;
-    const addURL = page ? `${newDocumentURL}?parent=${page.id}` : newDocumentURL;
+    const addURL = page && page.siteRoot !== "home"
+      ? `${newDocumentURL}?parent=${page.id}`
+      : newDocumentURL;
     const pathId = `page-tree-path-${page?.id ?? "home"}`;
     return (
       <div className={styles.row}>
@@ -118,8 +122,10 @@ export async function PageTree({
       <h1 className={styles.heading}>Страницы</h1>
       <ul className={styles.tree}>
         <li>
-          {renderRow()}
-          {docs.length > 0 && <ul className={styles.branch}>{topLevel}{detached}</ul>}
+          {renderRow(home)}
+          {topLevel.length + detached.length > 0 && (
+            <ul className={styles.branch}>{topLevel}{detached}</ul>
+          )}
         </li>
       </ul>
     </main>

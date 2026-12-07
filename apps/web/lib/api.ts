@@ -103,7 +103,9 @@ export async function resolveSeoPage(segments: string[]) {
   if (entry) return { page: await getPage(entry.id) };
 
   // Existing landing pages used their globally unique slug as a flat URL.
-  const previous = segments.length === 1 && pages.find((page) => page.slug === segments[0]);
+  const previous = segments.length === 1 && pages.find(
+    (page) => page.path !== "/" && page.slug === segments[0],
+  );
 
   return previous ? { redirect: previous.path } : null;
 }

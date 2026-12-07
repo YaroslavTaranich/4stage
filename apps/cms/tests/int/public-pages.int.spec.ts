@@ -12,7 +12,10 @@ const docs = [
   { id: 6, title: "Цикл", slug: "loop", parent: 5, _status: "published" },
 ];
 
-function request(rows = docs) {
+function request(rows: Array<(typeof docs)[number] & {
+  siteRoot?: string;
+  showBreadcrumbs?: boolean;
+}> = docs) {
   const find = vi.fn(async () => ({ docs: rows }));
   return { payload: { find } } as unknown as PayloadRequest;
 }
@@ -57,5 +60,20 @@ describe("Published page hierarchy", () => {
     }));
     const { pages } = await publicIndex(req);
     expect(pages.find((page: { id: number }) => page.id === 2)?.breadcrumbs).toEqual([crumb]);
+  });
+
+  it.each(["published", "draft"])("uses a %s home as the root of child paths", async (status) => {
+    const root = { id: 7, slug: "home-page", title: "Главная", parent: null, siteRoot: "home" };
+    const { pages, homeMigrated } = await publicIndex(request([
+      { ...root, _status: status },
+      { ...docs[1], parent: root.id, showBreadcrumbs: true },
+    ]));
+    expect(homeMigrated).toBe(true);
+    expect(pages.find((page: { id: number }) => page.id === root.id)?.path)
+      .toBe(status === "published" ? "/" : undefined);
+    expect(pages.find((page: { id: number }) => page.id === 2)).toMatchObject({
+      path: "/%D0%BD%D0%B0-%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D1%83",
+      breadcrumbs: [],
+    });
   });
 });

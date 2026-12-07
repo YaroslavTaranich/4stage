@@ -41,6 +41,30 @@ describe("Page parent", () => {
   });
 });
 
+describe("Home publication", () => {
+  it.each([
+    ["home", false, false],
+    ["home", true, true],
+    [null, false, true],
+  ])("restricts unpublishing only for the home page (%s, draft save %s)", async (
+    siteRoot, savingDraft, allowed,
+  ) => {
+    const hook = Pages.hooks?.beforeChange?.[0];
+    if (!hook) throw new Error("Missing page validation");
+    const context = { savingPageDraft: savingDraft };
+    const result = hook({
+      collection: {} as Parameters<typeof hook>[0]["collection"],
+      context,
+      data: { _status: "draft" },
+      operation: "update",
+      originalDoc: { id: 1, siteRoot, _status: "published" },
+      req: { context } as PayloadRequest,
+    });
+    if (allowed) await expect(result).resolves.toMatchObject({ _status: "draft" });
+    else await expect(result).rejects.toThrow("Главную страницу нельзя снять с публикации");
+  });
+});
+
 describe("Page tree", () => {
   it("nests pages and links to the correct editor and child creation form", async () => {
     const find = vi.fn(async () => ({

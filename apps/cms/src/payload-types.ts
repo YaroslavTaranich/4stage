@@ -185,6 +185,7 @@ export interface Media {
 export interface Page {
   id: number;
   title: string;
+  siteRoot?: 'home' | null;
   slug: string;
   /**
    * Пустое поле размещает страницу под главной.
@@ -530,6 +531,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
+  siteRoot?: T;
   slug?: T;
   parent?: T;
   showBreadcrumbs?: T;
