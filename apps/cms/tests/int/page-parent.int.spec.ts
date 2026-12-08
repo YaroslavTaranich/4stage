@@ -58,7 +58,7 @@ describe("Home publication", () => {
       data: { _status: "draft" },
       operation: "update",
       originalDoc: { id: 1, siteRoot, _status: "published" },
-      req: { context } as PayloadRequest,
+      req: { context } as unknown as PayloadRequest,
     });
     if (allowed) await expect(result).resolves.toMatchObject({ _status: "draft" });
     else await expect(result).rejects.toThrow("Главную страницу нельзя снять с публикации");

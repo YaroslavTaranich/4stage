@@ -12,6 +12,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint --config ../../.eslintrc.cjs --ignore-path ../../.eslintignore \"./**/*.{ts,tsx}\"",
     "migrate:home": "cross-env NODE_ENV=production tsx src/scripts/moveHome.ts",
+    "migrate:page-content": "cross-env NODE_ENV=production tsx src/scripts/moveLegacyPageContent.ts",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
