@@ -8,6 +8,8 @@ import {
 import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaBundles";
 
 import { getPublicPageIndex, getPublicPages, isPageSegment } from "./publicPages";
+import { visiblePageRedirects } from "./pageRedirects";
+import { rememberPagePaths } from "./rememberPagePaths";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
@@ -47,10 +49,16 @@ export const Pages: CollectionConfig = {
   endpoints: [{
     path: "/public-index",
     method: "get",
-    handler: async (req) => Response.json(
-      await getPublicPageIndex(req),
-      { headers: { "Cache-Control": "no-store" } },
-    ),
+    handler: async (req) => {
+      const index = await getPublicPageIndex(req);
+      const { docs } = await req.payload.find({
+        collection: "page-redirects", depth: 0, pagination: false, req, sort: "from",
+      });
+      const redirects = visiblePageRedirects(index.pages, docs);
+      return Response.json(redirects.length ? { ...index, redirects } : index, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    },
   }],
   hooks: {
     beforeOperation: [({ args, context, operation }) => {
@@ -134,7 +142,7 @@ export const Pages: CollectionConfig = {
       }
 
       return data;
-    }],
+    }, rememberPagePaths],
   },
   fields: [
     { name: "title", type: "text", required: true },

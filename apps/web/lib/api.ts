@@ -4,7 +4,7 @@ import { cache } from "react";
 import {
   asObject, asText, mapBottomForm, mapFAQ, mapLinks, mapPageBlocks, type PageBlock, type FAQItem,
 } from "./page-blocks";
-import { getPublicPages, type Breadcrumb } from "./public-pages";
+import { getPublicPageIndex, getPublicPages, type Breadcrumb } from "./public-pages";
 
 export interface SEOPageMeta {
   title?: string
@@ -98,9 +98,12 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
 
 export async function resolveSeoPage(segments: string[]) {
   const path = `/${segments.map(encodeURIComponent).join("/")}`;
-  const pages = await getPublicPages();
+  const { pages, redirects } = await getPublicPageIndex();
   const entry = pages.find((page) => page.path === path);
   if (entry) return { page: await getPage(entry.id) };
+
+  const saved = redirects?.find((redirect) => redirect.from === path);
+  if (saved) return { redirect: saved.to };
 
   // Existing landing pages used their globally unique slug as a flat URL.
   const previous = segments.length === 1 && pages.find(

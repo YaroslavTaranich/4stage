@@ -15,8 +15,10 @@ const docs = [
 function request(rows: Array<(typeof docs)[number] & {
   siteRoot?: string;
   showBreadcrumbs?: boolean;
-}> = docs) {
-  const find = vi.fn(async () => ({ docs: rows }));
+}> = docs, aliases: { from: string; page: number }[] = []) {
+  const find = vi.fn(async ({ collection }: { collection: string }) => ({
+    docs: collection === "page-redirects" ? aliases : rows,
+  }));
   return { payload: { find } } as unknown as PayloadRequest;
 }
 
@@ -48,6 +50,15 @@ describe("Published page hierarchy", () => {
         { id: 2, slug: "на-свадьбу", title: "Свадьба", path: "/zvuk/%D0%BD%D0%B0-%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D1%83" },
       ],
     });
+  });
+
+  it("only exposes redirects whose target has a public address", async () => {
+    const req = request(docs, [
+      { from: "/old-wedding", page: 2 },
+      { from: "/old-unpublished", page: 1 },
+    ]);
+    const { redirects, pages } = await publicIndex(req);
+    expect(redirects).toEqual([{ from: "/old-wedding", to: pages[0].path }]);
   });
 
   it.each([

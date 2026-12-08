@@ -26,7 +26,11 @@ export const getPublicPageIndex = cache(async () => {
   });
   if (!response.ok) throw new Error(`Failed to load public pages: ${response.status}`);
 
-  return await response.json() as { pages: PublicPage[]; homeMigrated?: true };
+  return await response.json() as {
+    pages: PublicPage[];
+    homeMigrated?: true;
+    redirects?: { from: string; to: string }[];
+  };
 });
 
 export async function getPublicPages() {

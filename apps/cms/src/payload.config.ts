@@ -10,6 +10,7 @@ import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
 import { Proposals } from "./collections/Proposals";
 import { Pages } from "./collections/Pages";
+import { Redirects } from "./collections/Redirects";
 import { SiteHeader } from "./globals/SiteHeader";
 import { HomePage } from "./globals/HomePage";
 
@@ -23,7 +24,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Pages, Proposals],
+  collections: [Users, Media, Pages, Proposals, Redirects],
   globals: [SiteHeader, HomePage],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
