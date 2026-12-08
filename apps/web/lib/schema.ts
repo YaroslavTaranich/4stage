@@ -1,3 +1,6 @@
+import { micromark } from "micromark";
+import { gfm, gfmHtml } from "micromark-extension-gfm";
+
 import type { SEOPage } from "lib/api";
 import type { FAQItem } from "lib/page-blocks";
 
@@ -11,7 +14,7 @@ function toFaqItems(faq: FAQItem[]) {
     name: question,
     acceptedAnswer: {
       "@type": "Answer",
-      text: answer,
+      text: micromark(answer, { extensions: [gfm()], htmlExtensions: [gfmHtml()] }),
     },
   }));
 }

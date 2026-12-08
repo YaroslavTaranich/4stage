@@ -33,7 +33,13 @@ const formCopy: Field[] = [
 
 const faqFields: Field[] = [
   { name: "question", label: "Вопрос", type: "text", required: true },
-  { name: "answer", label: "Ответ", type: "textarea", required: true },
+  {
+    name: "answer",
+    label: "Ответ",
+    type: "textarea",
+    required: true,
+    admin: { description: "Поддерживает Markdown. Можно добавлять списки, ссылки и выделение." },
+  },
 ];
 
 const pageBlocks: Block[] = [
@@ -95,7 +101,13 @@ const pageBlocks: Block[] = [
         labels: { singular: "Карточку", plural: "Карточки" },
         fields: [
           { name: "title", label: "Название", type: "text", required: true },
-          { name: "text", label: "Описание", type: "textarea", required: true },
+          {
+            name: "text",
+            label: "Описание",
+            type: "textarea",
+            required: true,
+            admin: { description: "Поддерживает Markdown. Можно вставить состав комплекта." },
+          },
           { name: "image", label: "Иконка или изображение", type: "upload", relationTo: "media" },
           { name: "page", label: "Ссылка на страницу", type: "relationship", relationTo: "pages" },
         ],

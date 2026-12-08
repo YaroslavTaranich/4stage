@@ -5,6 +5,7 @@ import CTAForm from "components/CTAForm";
 import FAQ from "components/FAQ";
 import Gallery from "components/Gallery";
 import Links from "components/Links";
+import Markdown from "components/Markdown";
 import Section from "components/Section";
 import type { HeroBlock, PageBlock } from "lib/page-blocks";
 
@@ -78,7 +79,7 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
                   <h3 className={styles.cardTitle}>
                     {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
                   </h3>
-                  <p>{item.text}</p>
+                  <Markdown nested>{item.text}</Markdown>
                 </article>
               ))}
             </div>

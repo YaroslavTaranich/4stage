@@ -1,3 +1,4 @@
+import Markdown from "components/Markdown";
 import type { FAQItem } from "lib/page-blocks";
 
 import styles from "./FAQ.module.css";
@@ -17,7 +18,9 @@ export default function FAQ({ title = "FAQ", items }: FAQProps) {
         {items.map(({ question, answer }, idx) => (
           <details key={idx} className={styles.card}>
             <summary className={styles.summary}>{question}</summary>
-            <p className={styles.answer}>{answer}</p>
+            <div className={styles.answer}>
+              <Markdown nested>{answer}</Markdown>
+            </div>
           </details>
         ))}
       </div>

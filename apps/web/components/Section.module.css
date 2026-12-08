@@ -9,17 +9,3 @@
   margin-bottom: 10px;
   font-size: 28px;
 }
-
-.markdown {
-  overflow-wrap: anywhere;
-  overflow-x: auto;
-}
-
-.markdown img {
-  max-width: 100%;
-  height: auto;
-}
-
-.markdown p + p {
-  margin-top: 10px;
-}

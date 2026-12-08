@@ -1,0 +1,22 @@
+.markdown {
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.markdown img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown > * + * {
+  margin-top: 10px;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-inline-start: 1.5em;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
