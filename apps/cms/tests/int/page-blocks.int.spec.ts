@@ -36,4 +36,33 @@ describe("Page block catalogue", () => {
       _status: "draft", layout: [],
     });
   });
+
+  it("requires a photo in each added gallery only when publishing", async () => {
+    const hook = Pages.hooks?.beforeChange?.[0];
+    if (!hook) throw new Error("Missing publication validation");
+    const text = { blockType: "section", markdown: "Описание" };
+    const gallery = { blockType: "gallery", category: "zvuk", images: [] };
+    const args: Parameters<typeof hook>[0] = {
+      collection: {} as Parameters<typeof hook>[0]["collection"],
+      context: {},
+      data: { _status: "published", layout: [text, gallery] },
+      operation: "create",
+      req: {} as Parameters<typeof hook>[0]["req"],
+    };
+
+    await expect(hook(args)).rejects.toMatchObject({
+      data: { errors: [{ path: "layout.1.images", message: "Добавьте хотя бы одну фотографию." }] },
+    });
+    await expect(hook({ ...args, data: { ...args.data, _status: "draft" } })).resolves.toMatchObject({
+      layout: [text, gallery],
+    });
+    await expect(hook({
+      ...args,
+      data: { ...args.data, layout: [text, { ...gallery, images: [42] }] },
+    })).resolves.toMatchObject({ _status: "published" });
+    await expect(hook({
+      ...args,
+      data: { ...args.data, layout: [text] },
+    })).resolves.toMatchObject({ _status: "published" });
+  });
 });

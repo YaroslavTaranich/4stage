@@ -14,9 +14,6 @@ type TextBlock = { type: "section"; h2?: string; markdown?: string; paragraphs: 
 type GalleryBlock = {
   type: "gallery";
   title?: string;
-  category?: string;
-  context?: string;
-  variant?: string;
   images: GalleryImage[];
 };
 export type FormBlock = {
@@ -142,9 +139,6 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
         return [{
           type: "gallery",
           title,
-          category: asText(block.category),
-          context: asText(block.context),
-          variant: asText(block.variant),
           images: items(block.images).flatMap((image) => {
             const mapped = mapImage(image, baseUrl);
             return mapped ? [mapped] : [];

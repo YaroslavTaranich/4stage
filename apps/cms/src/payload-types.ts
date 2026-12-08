@@ -246,7 +246,7 @@ export interface Page {
           }
         | {
             title?: string | null;
-            images?: (number | Media)[] | null;
+            images: (number | Media)[];
             category?: string | null;
             context?: string | null;
             variant?: string | null;
@@ -839,7 +839,7 @@ export interface HomePage {
       }
     | {
         title?: string | null;
-        images?: (number | Media)[] | null;
+        images: (number | Media)[];
         category?: string | null;
         context?: string | null;
         variant?: string | null;

@@ -43,16 +43,7 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
       return <Section h2={block.h2} paragraphs={block.paragraphs} markdown={block.markdown} />;
 
     case "gallery":
-      if (!(block.images.length || block.category || block.context || block.variant)) return null;
-      return (
-        <Gallery
-          title={block.title}
-          category={block.category}
-          context={block.context}
-          variant={block.variant}
-          images={block.images}
-        />
-      );
+      return block.images.length ? <Gallery title={block.title} images={block.images} /> : null;
 
     case "cta":
       return (

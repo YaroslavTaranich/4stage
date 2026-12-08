@@ -88,7 +88,15 @@ const pageBlocks: Block[] = [
     labels: { singular: "Галерея", plural: "Галереи" },
     fields: [
       { name: "title", label: "Заголовок", type: "text" },
-      { name: "images", label: "Фотографии", type: "relationship", relationTo: "media", hasMany: true },
+      {
+        name: "images",
+        label: "Фотографии",
+        type: "relationship",
+        relationTo: "media",
+        hasMany: true,
+        required: true,
+        filterOptions: { mimeType: { contains: "image/" } },
+      },
       { name: "category", type: "text", admin: { hidden: true } },
       { name: "context", type: "text", admin: { hidden: true } },
       { name: "variant", type: "text", admin: { hidden: true } },
@@ -208,8 +216,7 @@ type LayoutBlock = Record<string, unknown> & { blockType?: string; title?: strin
 const filledBlock: Record<string, (block: LayoutBlock) => boolean> = {
   hero: ({ title }) => hasText(title),
   section: ({ markdown, paragraphs }) => hasText(markdown) || hasItems(paragraphs),
-  gallery: ({ images, category, context, variant }) =>
-    hasItems(images) || [category, context, variant].some(hasText),
+  gallery: ({ images }) => Array.isArray(images) && images.some((image) => image != null),
   services: ({ items }) => hasItems(items),
   stats: ({ items }) => hasItems(items),
   faq: ({ items }) => hasItems(items),
@@ -230,8 +237,15 @@ export function validatePageLayout(value: unknown) {
 
   const empty = blocks.findIndex((block) => !filledBlock[block?.blockType ?? ""]?.(block));
   if (empty >= 0) {
+    const gallery = blocks[empty]?.blockType === "gallery";
     throw new ValidationError({
-      errors: [{ path: "layout", message: `Заполните или удалите блок №${empty + 1}.` }],
+      errors: [gallery ? {
+        path: `layout.${empty}.images`,
+        message: "Добавьте хотя бы одну фотографию.",
+      } : {
+        path: "layout",
+        message: `Заполните или удалите блок №${empty + 1}.`,
+      }],
     });
   }
 }
