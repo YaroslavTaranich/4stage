@@ -88,8 +88,8 @@ export const Proposals: CollectionConfig = {
       type: "textarea",
       maxLength: 10000,
       admin: {
-        components: { Field: "./components/CompositionEditor#CompositionEditor" },
-        description: "Маркированный список Markdown. Начинайте каждую позицию с «- ». Пустое поле показывает исходный состав.",
+        components: { Field: "./components/MarkdownField#MarkdownField" },
+        description: "Маркированный список Markdown. Начинайте каждую позицию с «- ». Пустое поле показывает исходный состав комплекта.",
       },
     },
     { name: "publishedVersion", type: "text", admin: { hidden: true } },

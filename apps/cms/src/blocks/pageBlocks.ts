@@ -31,6 +31,8 @@ const formCopy: Field[] = [
   { name: "buttonLabel", label: "Подпись кнопки", type: "text" },
 ];
 
+const markdownEditor = { Field: "./components/MarkdownField#MarkdownField" };
+
 const faqFields: Field[] = [
   { name: "question", label: "Вопрос", type: "text", required: true },
   {
@@ -38,7 +40,10 @@ const faqFields: Field[] = [
     label: "Ответ",
     type: "textarea",
     required: true,
-    admin: { description: "Поддерживает Markdown. Можно добавлять списки, ссылки и выделение." },
+    admin: {
+      components: markdownEditor,
+      description: "Поддерживает Markdown. Можно добавлять списки, ссылки и выделение.",
+    },
   },
 ];
 
@@ -68,7 +73,10 @@ const pageBlocks: Block[] = [
         name: "markdown",
         label: "Текст",
         type: "textarea",
-        admin: { description: "Поддерживает Markdown. Сюда можно вставить состав комплекта." },
+        admin: {
+          components: markdownEditor,
+          description: "Поддерживает Markdown. Сюда можно вставить состав комплекта.",
+        },
       },
     ],
   },
@@ -106,7 +114,10 @@ const pageBlocks: Block[] = [
             label: "Описание",
             type: "textarea",
             required: true,
-            admin: { description: "Поддерживает Markdown. Можно вставить состав комплекта." },
+            admin: {
+              components: markdownEditor,
+              description: "Поддерживает Markdown. Можно вставить состав комплекта.",
+            },
           },
           { name: "image", label: "Иконка или изображение", type: "upload", relationTo: "media" },
           { name: "page", label: "Ссылка на страницу", type: "relationship", relationTo: "pages" },
