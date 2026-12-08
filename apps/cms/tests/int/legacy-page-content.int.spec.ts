@@ -36,4 +36,32 @@ describe("Legacy page fields", () => {
       bottomCta: { title: "Смета", variant: "expanded", intent: "equipment" },
     }, 1)?.layout).toMatchObject([{ blockType: "cta", variant: "expanded", intent: "equipment" }]);
   });
+
+  it("replaces a proposal block in place with editable Markdown", () => {
+    const proposals = new Map([
+      [3, { title: "Звук [PRO]", slug: "sound-pro" }],
+      [5, { title: "Свет", slug: "light" }],
+    ]);
+    expect(moveLegacyPageFields({
+      layout: [
+        { blockType: "proposals", id: "original-block", title: "Комплекты", proposals: [5, 3] },
+        { blockType: "section", markdown: "Другой текст" },
+      ],
+    }, 1, proposals)?.layout).toMatchObject([
+      {
+        blockType: "section",
+        id: "original-block",
+        h2: "Комплекты",
+        markdown: "- [Свет](/proposals/light)\n- [Звук \\[PRO\\]](/proposals/sound-pro)",
+      },
+      { blockType: "section", markdown: "Другой текст" },
+    ]);
+  });
+
+  it("preserves references to unavailable proposals in the original block", () => {
+    const proposals = new Map([[3, { title: "Звук", slug: "sound" }]]);
+    expect(moveLegacyPageFields({
+      layout: [{ blockType: "proposals", proposals: [3, 5] }],
+    }, 1, proposals)).toBeNull();
+  });
 });

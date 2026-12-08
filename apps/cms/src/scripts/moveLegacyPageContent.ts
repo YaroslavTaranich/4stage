@@ -2,11 +2,13 @@ import {
   commitTransaction, createLocalReq, getPayload, initTransaction, killTransaction, type Payload,
 } from "payload";
 
-import type { Page } from "../payload-types";
+import type { Page, Proposal } from "../payload-types";
 import config from "../payload.config";
-import { moveLegacyPageFields } from "./legacyPageFields";
+import { moveLegacyPageFields, type PublishedProposals } from "./legacyPageFields";
 
-async function movePage(payload: Payload, id: number, apply: boolean) {
+async function movePage(
+  payload: Payload, id: number, apply: boolean, proposals: PublishedProposals,
+) {
   const { db } = payload;
   const req = await createLocalReq({}, payload);
   if (apply && !(await initTransaction(req))) {
@@ -16,12 +18,12 @@ async function movePage(payload: Payload, id: number, apply: boolean) {
   try {
     // Work on stored documents and versions independently, without publishing an editor's draft.
     const page = await db.findOne<Page>({ collection: "pages", where: { id: { equals: id } }, req });
-    const current = page && moveLegacyPageFields(page, id);
+    const current = page && moveLegacyPageFields(page, id, proposals);
     const { docs } = await db.findVersions<Page>({
       collection: "pages", where: { parent: { equals: id } }, pagination: false, req,
     });
     const versions = docs.flatMap((entry) => {
-      const version = moveLegacyPageFields(entry.version, id);
+      const version = moveLegacyPageFields(entry.version, id, proposals);
       return version ? [{
         id: entry.id,
         updatedAt: entry.updatedAt,
@@ -54,6 +56,13 @@ async function movePage(payload: Payload, id: number, apply: boolean) {
 }
 
 async function moveLegacyPageContent(payload: Payload, apply: boolean) {
+  const { docs: publishedProposals } = await payload.db.find<Pick<Proposal, "id" | "title" | "slug">>({
+    collection: "proposals",
+    where: { _status: { equals: "published" } },
+    select: { id: true, title: true, slug: true },
+    pagination: false,
+  });
+  const proposals = new Map(publishedProposals.map((proposal) => [proposal.id, proposal]));
   const { docs } = await payload.db.find<Pick<Page, "id">>({
     collection: "pages", select: { id: true }, pagination: false, sort: "id",
   });
@@ -62,7 +71,7 @@ async function moveLegacyPageContent(payload: Payload, apply: boolean) {
   for (const { id } of docs) {
     // Keep each page and its versions in one transaction on a single connection.
     // eslint-disable-next-line no-await-in-loop
-    const moved = await movePage(payload, id, apply);
+    const moved = await movePage(payload, id, apply, proposals);
     pages += moved.current;
     versions += moved.versions;
   }

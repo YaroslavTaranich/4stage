@@ -1,17 +1,43 @@
 import { createHash } from "node:crypto";
 
-import type { Page } from "../payload-types";
+import type { Page, Proposal } from "../payload-types";
 
 type LegacyFields = Pick<Page, "layout" | "bottomCta" | "faq" | "relatedPages">;
 type Block = NonNullable<Page["layout"]>[number];
+export type PublishedProposals = ReadonlyMap<number, Pick<Proposal, "title" | "slug">>;
 
 function isFilled(value: string | null | undefined) {
   return Boolean(value?.trim());
 }
 
-export function moveLegacyPageFields(page: LegacyFields, pageID: number | string) {
+export function moveLegacyPageFields(
+  page: LegacyFields,
+  pageID: number | string,
+  proposals: PublishedProposals = new Map(),
+) {
   const { bottomCta, faq, relatedPages } = page;
-  const layout: Block[] = [...(page.layout ?? [])];
+  let convertedProposals = false;
+  const layout = (page.layout ?? []).map((block): Block => {
+    if (block.blockType !== "proposals" || !block.proposals?.length) return block;
+
+    const links = block.proposals.flatMap((reference) => {
+      const proposal = proposals.get(typeof reference === "number" ? reference : reference.id);
+      if (!proposal?.title?.trim() || !proposal.slug?.trim()) return [];
+      const label = proposal.title.trim().replace(/\s+/g, " ")
+        .replace(/[\\[\]*_`!<>&~]/g, "\\$&");
+      return [`- [${label}](/proposals/${encodeURIComponent(proposal.slug)})`];
+    });
+    if (links.length !== block.proposals.length) return block;
+
+    convertedProposals = true;
+    return {
+      blockType: "section",
+      id: block.id,
+      blockName: block.blockName,
+      h2: block.title?.trim() || "Похожие страницы",
+      markdown: links.join("\n"),
+    };
+  });
   const changes: LegacyFields = { layout };
   // Match block IDs across the current document and older versions.
   const blockID = (field: string) => createHash("sha256")
@@ -48,5 +74,5 @@ export function moveLegacyPageFields(page: LegacyFields, pageID: number | string
     layout.push({ id: blockID("relatedPages"), blockType: "links", pages: relatedPages });
     changes.relatedPages = [];
   }
-  return layout.length > (page.layout?.length ?? 0) ? changes : null;
+  return convertedProposals || layout.length > (page.layout?.length ?? 0) ? changes : null;
 }
