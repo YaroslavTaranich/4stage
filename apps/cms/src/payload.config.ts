@@ -10,9 +10,7 @@ import { Users } from "./collections/Users";
 import { Media } from "./collections/Media";
 import { Proposals } from "./collections/Proposals";
 import { Pages } from "./collections/Pages";
-import { Redirects } from "./collections/Redirects";
 import { SiteHeader } from "./globals/SiteHeader";
-import { HomePage } from "./globals/HomePage";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -24,8 +22,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Pages, Proposals, Redirects],
-  globals: [SiteHeader, HomePage],
+  collections: [Users, Media, Pages, Proposals],
+  globals: [SiteHeader],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

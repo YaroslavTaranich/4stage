@@ -3,27 +3,22 @@ import { notFound } from "next/navigation";
 
 import PageBlocks from "components/PageBlocks";
 import { resolveSeoPage } from "lib/api";
-import { getHomePageData } from "lib/home-page";
-import { getPublicPageIndex } from "lib/public-pages";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { homeMigrated } = await getPublicPageIndex();
-  if (!homeMigrated) return {};
-  const resolved = await resolveSeoPage([]);
+  const page = await resolveSeoPage([]);
+  if (!page) return {};
   const siteUrl = process.env.SITE_URL?.replace(/\/+$/, "");
   return {
-    title: resolved?.page?.meta?.title,
-    description: resolved?.page?.meta?.description,
+    title: page.meta?.title,
+    description: page.meta?.description,
     alternates: siteUrl ? { canonical: `${siteUrl}/` } : undefined,
   };
 }
 
 export default async function HomePage() {
-  const { homeMigrated } = await getPublicPageIndex();
-  const resolved = homeMigrated ? (await resolveSeoPage([]))?.page : null;
-  const page = homeMigrated ? resolved : await getHomePageData();
+  const page = await resolveSeoPage([]);
   if (!page) notFound();
 
   return (
@@ -33,7 +28,7 @@ export default async function HomePage() {
         page="home"
         fallbackHero={{
           type: "hero",
-          title: resolved?.meta?.h1 ?? "4stage",
+          title: page.meta?.h1 ?? "4stage",
           actions: [],
         }}
       />

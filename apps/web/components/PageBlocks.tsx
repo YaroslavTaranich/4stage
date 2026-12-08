@@ -40,7 +40,7 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
       return <Hero block={block} primary={primary} />;
 
     case "section":
-      return <Section h2={block.h2} paragraphs={block.paragraphs} markdown={block.markdown} />;
+      return <Section h2={block.h2} markdown={block.markdown} />;
 
     case "gallery":
       return block.images.length ? <Gallery title={block.title} images={block.images} /> : null;
@@ -49,7 +49,6 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
       return (
         <CTAForm
           page={page}
-          intent={block.intent}
           title={block.title ?? (page === "home" ? "Заявка" : "Получить консультацию")}
           description={block.description}
           buttonLabel={block.buttonLabel}
@@ -103,7 +102,6 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
       return <FAQ title={block.title} items={block.items} />;
 
     case "links":
-    case "proposals":
       return <Links title={block.title} related={block.links} />;
 
     default:

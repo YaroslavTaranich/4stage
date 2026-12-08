@@ -2,24 +2,14 @@ import {
   APIError, type CollectionConfig, type PayloadRequest, type RelationshipField,
 } from "payload";
 
-import {
-  bundleCataloguePanel, faqFields, legacyCTAFields, pageLayout, validatePageLayout,
-} from "../blocks/pageBlocks";
+import { bundleCataloguePanel, pageLayout, validatePageLayout } from "../blocks/pageBlocks";
 import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaBundles";
 
 import { getPublicPageIndex, getPublicPages, isPageSegment } from "./publicPages";
-import { visiblePageRedirects } from "./pageRedirects";
-import { rememberPagePaths } from "./rememberPagePaths";
 
 const seoFields: CollectionConfig["fields"] = [
   { name: "metaTitle", type: "text" },
   { name: "metaDescription", type: "textarea" },
-  { name: "h1", type: "text", admin: { hidden: true } },
-  { name: "ogTitle", type: "text", admin: { hidden: true } },
-  { name: "ogDescription", type: "textarea", admin: { hidden: true } },
-  { name: "canonicalUrl", type: "text", admin: { hidden: true } },
-  { name: "robots", type: "text", admin: { hidden: true } },
-  { name: "schema", type: "json", admin: { hidden: true } },
 ];
 
 export const Pages: CollectionConfig = {
@@ -49,18 +39,20 @@ export const Pages: CollectionConfig = {
   endpoints: [{
     path: "/public-index",
     method: "get",
-    handler: async (req) => {
-      const index = await getPublicPageIndex(req);
-      const { docs } = await req.payload.find({
-        collection: "page-redirects", depth: 0, pagination: false, req, sort: "from",
-      });
-      const redirects = visiblePageRedirects(index.pages, docs);
-      return Response.json(redirects.length ? { ...index, redirects } : index, {
-        headers: { "Cache-Control": "no-store" },
-      });
-    },
+    handler: async (req) => Response.json(await getPublicPageIndex(req), {
+      headers: { "Cache-Control": "no-store" },
+    }),
   }],
   hooks: {
+    afterError: [({ result }) => {
+      if (!result?.errors.some(({ data }) => (
+        Array.isArray(data?.errors) && data.errors.some((error) => error?.path === "routeKey")
+      ))) return undefined;
+      const message = "Этот адрес уже занят в выбранном разделе.";
+      return {
+        response: { errors: [{ message, data: { errors: [{ path: "slug", message }] } }] },
+      };
+    }],
     beforeOperation: [({ args, context, operation }) => {
       if (operation === "update" || operation === "updateByID" || operation === "restoreVersion") {
         context.savingPageDraft = args.draft === true;
@@ -68,10 +60,10 @@ export const Pages: CollectionConfig = {
           && String(args.unpublishAllLocales) === "true";
       }
     }],
-    beforeChange: [async ({ context, data, originalDoc, req }) => {
+    beforeChange: [async ({ context, data, operation, originalDoc, req }) => {
       const slug = data.slug ?? originalDoc?.slug;
       const parentValue = data.parent === undefined ? originalDoc?.parent : data.parent;
-      const isHome = (originalDoc?.siteRoot ?? data.siteRoot) === "home";
+      const isHome = originalDoc?.siteRoot === "home" || (operation === "create" && context.seedHome);
       if (isHome && (context.unpublishingPage || (
         data._status === "draft" && !context.savingPageDraft
       ))) {
@@ -81,6 +73,7 @@ export const Pages: CollectionConfig = {
         throw new APIError("У главной страницы не может быть родителя.", 400);
       }
       if (isHome) data.siteRoot = "home";
+      else delete data.siteRoot;
       if (slug && !isPageSegment(slug, parentValue == null)) {
         throw new APIError("Адрес должен быть одним сегментом и не совпадать с системным адресом.", 400);
       }
@@ -99,15 +92,9 @@ export const Pages: CollectionConfig = {
             req,
             select: { layout: true, _status: true },
           });
-          const previousLayout = previous?._status === "published" ? previous.layout : null;
-          const legacy = isHome && !originalDoc
-            ? await req.payload.findGlobal({ slug: "home-page", depth: 0, req })
-            : null;
-          await validatePageBundles(layout, legacy?.layout ?? previousLayout);
+          await validatePageBundles(layout, previous?._status === "published" ? previous.layout : null);
         }
       }
-      if (data.parent === undefined) return data;
-
       const visited = new Set<number>(originalDoc ? [originalDoc.id] : []);
       let { parent } = data;
       while (parent != null) {
@@ -141,11 +128,23 @@ export const Pages: CollectionConfig = {
         parent = ancestor.parent;
       }
 
+      const effectiveParent = data.parent === undefined ? parentValue : data.parent;
+      const parentID = typeof effectiveParent === "object" ? effectiveParent?.id : effectiveParent;
+      if (isHome) data.routeKey = "/";
+      else if (slug) data.routeKey = `${parentID ?? "root"}:${slug}`;
+      else delete data.routeKey;
       return data;
-    }, rememberPagePaths],
+    }],
   },
   fields: [
     { name: "title", type: "text", required: true },
+    {
+      name: "routeKey",
+      type: "text",
+      unique: true,
+      admin: { hidden: true },
+      access: { read: () => false },
+    },
     {
       name: "siteRoot",
       type: "select",
@@ -158,7 +157,6 @@ export const Pages: CollectionConfig = {
       name: "slug",
       type: "text",
       required: true,
-      unique: true,
       index: true,
       admin: { components: { afterInput: ["./components/PublishedPageLink#PublishedPageLink"] } },
     },
@@ -195,35 +193,5 @@ export const Pages: CollectionConfig = {
     },
     bundleCataloguePanel,
     pageLayout,
-    {
-      name: "bottomCta",
-      label: "Ранее сохранённая нижняя форма",
-      type: "group",
-      fields: legacyCTAFields,
-      admin: {
-        condition: (data) => {
-          const form = data?.bottomCta;
-          if (!form) return false;
-          const { formVariant, title, intent, variant, description, buttonLabel } = form;
-          return formVariant === "extended"
-            || [title, intent, variant, description, buttonLabel].some(Boolean);
-        },
-      },
-    },
-    {
-      name: "faq",
-      label: "Ранее сохранённые вопросы и ответы",
-      type: "array",
-      fields: faqFields,
-      admin: { condition: (data) => Boolean(data?.faq?.length) },
-    },
-    {
-      name: "relatedPages",
-      label: "Ранее сохранённые ссылки",
-      type: "relationship",
-      relationTo: "pages",
-      hasMany: true,
-      admin: { condition: (data) => Boolean(data?.relatedPages?.length) },
-    },
   ],
 };

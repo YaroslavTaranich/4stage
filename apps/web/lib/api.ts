@@ -2,9 +2,9 @@ import "server-only";
 
 import { cache } from "react";
 import {
-  asObject, asText, mapBottomForm, mapFAQ, mapLinks, mapPageBlocks, type PageBlock, type FAQItem,
+  asObject, asText, mapPageBlocks, type PageBlock, type FAQItem,
 } from "./page-blocks";
-import { getPublicPageIndex, getPublicPages, type Breadcrumb } from "./public-pages";
+import { getPublicPages, type Breadcrumb } from "./public-pages";
 
 export interface SEOPageMeta {
   title?: string
@@ -19,7 +19,6 @@ export interface SEOPage extends Record<string, unknown> {
   meta?: SEOPageMeta
   blocks: PageBlock[]
   faq: FAQItem[]
-  schema?: Record<string, unknown>
 }
 
 function getRequiredEnv(name: string): string {
@@ -73,13 +72,6 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
 
   const seo = asObject(doc.seo);
   const blocks = mapPageBlocks(doc.layout, baseUrl, pages);
-  const bottomForm = mapBottomForm(doc.bottomCta);
-  const legacyFAQ = mapFAQ(doc.faq);
-  const legacyLinks = mapLinks(doc.relatedPages, pages);
-
-  if (bottomForm) blocks.push(bottomForm);
-  if (legacyFAQ.length) blocks.push({ type: "faq", items: legacyFAQ });
-  if (legacyLinks.length) blocks.push({ type: "links", links: legacyLinks });
 
   return {
     slug: entry.slug,
@@ -88,27 +80,16 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
     meta: {
       title: asText(seo?.metaTitle) ?? entry.title,
       description: asText(seo?.metaDescription),
-      h1: asText(seo?.h1) ?? entry.title,
+      h1: entry.title,
     },
     blocks,
     faq: blocks.flatMap((block) => (block.type === "faq" ? block.items : [])),
-    schema: asObject(seo?.schema) ?? undefined,
   };
 });
 
 export async function resolveSeoPage(segments: string[]) {
   const path = `/${segments.map(encodeURIComponent).join("/")}`;
-  const { pages, redirects } = await getPublicPageIndex();
+  const pages = await getPublicPages();
   const entry = pages.find((page) => page.path === path);
-  if (entry) return { page: await getPage(entry.id) };
-
-  const saved = redirects?.find((redirect) => redirect.from === path);
-  if (saved) return { redirect: saved.to };
-
-  // Existing landing pages used their globally unique slug as a flat URL.
-  const previous = segments.length === 1 && pages.find(
-    (page) => page.path !== "/" && page.slug === segments[0],
-  );
-
-  return previous ? { redirect: previous.path } : null;
+  return entry ? getPage(entry.id) : null;
 }

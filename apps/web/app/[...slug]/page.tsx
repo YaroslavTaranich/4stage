@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 
 import PageBlocks from "components/PageBlocks";
 import { resolveSeoPage } from "lib/api";
@@ -26,10 +26,9 @@ function getCanonical(siteUrl: string, path: string): string {
 export const dynamic = "force-dynamic";
 
 async function getPageForRoute(segments: string[]) {
-  const resolved = await resolveSeoPage(segments);
-  if (resolved?.redirect) permanentRedirect(resolved.redirect);
-  if (!resolved?.page) notFound();
-  return resolved.page;
+  const page = await resolveSeoPage(segments);
+  if (!page) notFound();
+  return page;
 }
 
 export async function generateMetadata({

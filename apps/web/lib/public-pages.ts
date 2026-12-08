@@ -26,11 +26,7 @@ export const getPublicPageIndex = cache(async () => {
   });
   if (!response.ok) throw new Error(`Failed to load public pages: ${response.status}`);
 
-  return await response.json() as {
-    pages: PublicPage[];
-    homeMigrated?: true;
-    redirects?: { from: string; to: string }[];
-  };
+  return await response.json() as { pages: PublicPage[] };
 });
 
 export async function getPublicPages() {
@@ -49,5 +45,5 @@ export function resolvePageLink(
 
 export function resolveFallbackPath(pages: PublicPage[], href: string): string | undefined {
   if (href === "/") return href;
-  return pages.find((page) => page.path !== "/" && `/${encodeURIComponent(page.slug)}` === href)?.path;
+  return pages.find((page) => page.path === href)?.path;
 }

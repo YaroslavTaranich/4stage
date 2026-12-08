@@ -15,10 +15,8 @@ const docs = [
 function request(rows: Array<(typeof docs)[number] & {
   siteRoot?: string;
   showBreadcrumbs?: boolean;
-}> = docs, aliases: { from: string; page: number }[] = []) {
-  const find = vi.fn(async ({ collection }: { collection: string }) => ({
-    docs: collection === "page-redirects" ? aliases : rows,
-  }));
+}> = docs) {
+  const find = vi.fn(async () => ({ docs: rows }));
   return { payload: { find } } as unknown as PayloadRequest;
 }
 
@@ -52,15 +50,6 @@ describe("Published page hierarchy", () => {
     });
   });
 
-  it("only exposes redirects whose target has a public address", async () => {
-    const req = request(docs, [
-      { from: "/old-wedding", page: 2 },
-      { from: "/old-unpublished", page: 1 },
-    ]);
-    const { redirects, pages } = await publicIndex(req);
-    expect(redirects).toEqual([{ from: "/old-wedding", to: pages[0].path }]);
-  });
-
   it.each([
     ["draft", { title: "Звук" }],
     ["published", { title: "Звук", href: "/zvuk" }],
@@ -75,11 +64,10 @@ describe("Published page hierarchy", () => {
 
   it.each(["published", "draft"])("uses a %s home as the root of child paths", async (status) => {
     const root = { id: 7, slug: "home-page", title: "Главная", parent: null, siteRoot: "home" };
-    const { pages, homeMigrated } = await publicIndex(request([
+    const { pages } = await publicIndex(request([
       { ...root, _status: status },
       { ...docs[1], parent: root.id, showBreadcrumbs: true },
     ]));
-    expect(homeMigrated).toBe(true);
     expect(pages.find((page: { id: number }) => page.id === root.id)?.path)
       .toBe(status === "published" ? "/" : undefined);
     expect(pages.find((page: { id: number }) => page.id === 2)).toMatchObject({

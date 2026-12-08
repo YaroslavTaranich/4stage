@@ -31,23 +31,7 @@ const formCopy: Field[] = [
   { name: "buttonLabel", label: "Подпись кнопки", type: "text" },
 ];
 
-export const legacyCTAFields: Field[] = [
-  ...formCopy,
-  { name: "intent", type: "text" },
-  { name: "variant", type: "text" },
-  {
-    name: "formVariant",
-    label: "Вариант формы",
-    type: "select",
-    defaultValue: "short",
-    options: [
-      { label: "Короткая", value: "short" },
-      { label: "Расширенная", value: "extended" },
-    ],
-  },
-];
-
-export const faqFields: Field[] = [
+const faqFields: Field[] = [
   { name: "question", label: "Вопрос", type: "text", required: true },
   { name: "answer", label: "Ответ", type: "textarea", required: true },
 ];
@@ -74,13 +58,6 @@ const pageBlocks: Block[] = [
         type: "textarea",
         admin: { description: "Поддерживает Markdown. Сюда можно вставить состав комплекта." },
       },
-      {
-        name: "paragraphs",
-        label: "Ранее сохранённые абзацы",
-        type: "array",
-        admin: { condition: (data, siblingData) => Boolean(siblingData?.paragraphs?.length) },
-        fields: [{ name: "text", label: "Абзац", type: "textarea", required: true }],
-      },
     ],
   },
   {
@@ -97,9 +74,6 @@ const pageBlocks: Block[] = [
         required: true,
         filterOptions: { mimeType: { contains: "image/" } },
       },
-      { name: "category", type: "text", admin: { hidden: true } },
-      { name: "context", type: "text", admin: { hidden: true } },
-      { name: "variant", type: "text", admin: { hidden: true } },
     ],
   },
   {
@@ -172,19 +146,6 @@ const pageBlocks: Block[] = [
       { name: "pages", label: "Страницы", type: "relationship", relationTo: "pages", hasMany: true },
     ],
   },
-  {
-    slug: "cta",
-    labels: { singular: "Ранее добавленная форма", plural: "Ранее добавленные формы" },
-    fields: legacyCTAFields,
-  },
-  {
-    slug: "proposals",
-    labels: { singular: "Ранее добавленные предложения", plural: "Ранее добавленные предложения" },
-    fields: [
-      { name: "title", label: "Заголовок", type: "text" },
-      { name: "proposals", label: "Предложения", type: "relationship", relationTo: "proposals", hasMany: true, required: true },
-    ],
-  },
 ];
 
 export const pageLayout: BlocksField = {
@@ -192,15 +153,6 @@ export const pageLayout: BlocksField = {
   label: "Блоки страницы",
   type: "blocks",
   blocks: pageBlocks,
-  filterOptions: ({ siblingData }) => {
-    const layout = siblingData && typeof siblingData === "object" && "layout" in siblingData
-      ? siblingData.layout : undefined;
-    const current: Array<{ blockType?: string }> = Array.isArray(layout) ? layout : [];
-    return pageBlocks
-      .map(({ slug }) => slug)
-      .filter((slug) => (slug !== "cta" && slug !== "proposals")
-        || current.some((block) => block.blockType === slug));
-  },
 };
 
 function hasText(value: unknown): boolean {
@@ -215,14 +167,12 @@ type LayoutBlock = Record<string, unknown> & { blockType?: string; title?: strin
 
 const filledBlock: Record<string, (block: LayoutBlock) => boolean> = {
   hero: ({ title }) => hasText(title),
-  section: ({ markdown, paragraphs }) => hasText(markdown) || hasItems(paragraphs),
+  section: ({ markdown }) => hasText(markdown),
   gallery: ({ images }) => Array.isArray(images) && images.some((image) => image != null),
   services: ({ items }) => hasItems(items),
   stats: ({ items }) => hasItems(items),
   faq: ({ items }) => hasItems(items),
   links: ({ pages }) => hasItems(pages),
-  proposals: ({ proposals }) => hasItems(proposals),
-  cta: () => true,
   leadForm: () => true,
   shortCta: () => true,
 };

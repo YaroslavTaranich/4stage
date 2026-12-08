@@ -1,7 +1,7 @@
 import type { PayloadRequest } from "payload";
 
 type Breadcrumb = { title: string; href?: string };
-export type PublicPage = {
+type PublicPage = {
   id: number;
   slug: string;
   title: string;
@@ -22,9 +22,9 @@ export function isPageSegment(slug: string, root: boolean): boolean {
     && (!root || !reservedRoots.has(slug.toLowerCase()));
 }
 
-type PublicPageIndex = { pages: PublicPage[]; homeMigrated?: true };
+type PublicPageIndex = { pages: PublicPage[] };
 
-export async function readPageRoutes(req: PayloadRequest) {
+async function loadPublicPageIndex(req: PayloadRequest): Promise<PublicPageIndex> {
   const { docs } = await req.payload.find({
     collection: "pages",
     depth: 0,
@@ -37,12 +37,6 @@ export async function readPageRoutes(req: PayloadRequest) {
     },
     sort: "id",
   });
-  return docs;
-}
-
-export function buildPublicPageIndex(
-  docs: Awaited<ReturnType<typeof readPageRoutes>>,
-): PublicPageIndex {
   const byID = new Map(docs.map((page) => [page.id, {
     ...page,
     parentID: typeof page.parent === "object" ? page.parent?.id : page.parent,
@@ -92,7 +86,7 @@ export function buildPublicPageIndex(
     }
     return [{ ...entry, breadcrumbs: crumbs.reverse() }];
   });
-  return docs.some((page) => page.siteRoot === "home") ? { pages, homeMigrated: true } : { pages };
+  return { pages };
 }
 
 const requestIndexes = new WeakMap<PayloadRequest, Promise<PublicPageIndex>>();
@@ -101,7 +95,7 @@ export function getPublicPageIndex(req: PayloadRequest): Promise<PublicPageIndex
   const existing = requestIndexes.get(req);
   if (existing) return existing;
 
-  const index = readPageRoutes(req).then(buildPublicPageIndex);
+  const index = loadPublicPageIndex(req);
   requestIndexes.set(req, index);
   return index;
 }

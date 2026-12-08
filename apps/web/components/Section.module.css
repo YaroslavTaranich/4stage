@@ -10,11 +10,6 @@
   font-size: 28px;
 }
 
-.paragraphs {
-  display: grid;
-  gap: 10px;
-}
-
 .markdown {
   overflow-wrap: anywhere;
   overflow-x: auto;

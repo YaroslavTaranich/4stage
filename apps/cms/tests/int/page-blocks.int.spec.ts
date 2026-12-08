@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { Pages } from "../../src/collections/Pages";
-import { HomePage } from "../../src/globals/HomePage";
 
 function layout(config: Pick<typeof Pages, "fields">) {
   const field = config.fields.find((item) => item.type === "blocks" && item.name === "layout");
@@ -10,14 +9,13 @@ function layout(config: Pick<typeof Pages, "fields">) {
 }
 
 describe("Page block catalogue", () => {
-  it("offers the same blocks on the home page and on nested pages", () => {
+  it("offers the current blocks in the shared pages collection", () => {
     const slugs = (config: Pick<typeof Pages, "fields">) =>
       layout(config).blocks.map((block) => block.slug);
 
-    expect(slugs(Pages)).toEqual(slugs(HomePage));
-    expect(slugs(Pages)).toEqual(expect.arrayContaining([
+    expect(slugs(Pages)).toEqual([
       "hero", "section", "gallery", "services", "stats", "leadForm", "shortCta", "faq", "links",
-    ]));
+    ]);
   });
 
   it("rejects publishing a page without filled blocks", async () => {

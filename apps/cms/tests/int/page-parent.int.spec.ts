@@ -39,6 +39,26 @@ describe("Page parent", () => {
   it("rejects a parent that does not exist", async () => {
     await expect(changeParent(2, {})).rejects.toThrow("Родительская страница не найдена");
   });
+
+  it("uses a separate slug key for each parent and the top level", async () => {
+    const hook = Pages.hooks?.beforeChange?.[0];
+    if (!hook) throw new Error("Missing page validation");
+    const args: Parameters<typeof hook>[0] = {
+      collection: {} as Parameters<typeof hook>[0]["collection"],
+      context: {},
+      data: { slug: "arenda" },
+      operation: "update",
+      originalDoc: { id: 1, parent: 8 },
+      req: {} as PayloadRequest,
+    };
+    await expect(hook(args)).resolves.toMatchObject({ routeKey: "8:arenda" });
+    await expect(hook({
+      ...args, originalDoc: { id: 1, parent: 9 },
+    })).resolves.toMatchObject({ routeKey: "9:arenda" });
+    await expect(hook({
+      ...args, originalDoc: { id: 1, parent: null },
+    })).resolves.toMatchObject({ routeKey: "root:arenda" });
+  });
 });
 
 describe("Home publication", () => {

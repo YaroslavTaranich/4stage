@@ -64,24 +64,28 @@ export async function PageTree({
 
   function renderRow(page?: TreePage, path = "/") {
     const title = page ? page.title || page.slug || "Без названия" : "Главная";
-    const editURL = page
-      ? `${adminURL}/collections/pages/${page.id}`
-      : `${adminURL}/globals/home-page`;
     const addURL = page && page.siteRoot !== "home"
       ? `${newDocumentURL}?parent=${page.id}`
       : newDocumentURL;
     const pathId = `page-tree-path-${page?.id ?? "home"}`;
     return (
       <div className={styles.row}>
-        <Link
-          className={styles.pageLink}
-          href={editURL}
-          aria-label={title}
-          aria-describedby={path ? pathId : undefined}
-        >
-          <span className={styles.name}>{title}</span>
-          {path && <code id={pathId} className={styles.path}>{path}</code>}
-        </Link>
+        {page ? (
+          <Link
+            className={styles.pageLink}
+            href={`${adminURL}/collections/pages/${page.id}`}
+            aria-label={title}
+            aria-describedby={path ? pathId : undefined}
+          >
+            <span className={styles.name}>{title}</span>
+            {path && <code id={pathId} className={styles.path}>{path}</code>}
+          </Link>
+        ) : (
+          <div className={styles.pageLink}>
+            <span className={styles.name}>Разделы сайта</span>
+            <span className={styles.path}>Главная пока не настроена</span>
+          </div>
+        )}
         <div className={styles.actions}>
           {page && <PageStatus published={page._status === "published"} />}
           {hasCreatePermission && (

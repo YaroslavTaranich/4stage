@@ -10,7 +10,7 @@ export type HeroBlock = {
   description?: string;
   actions: (PageLink & { primary: boolean })[];
 };
-type TextBlock = { type: "section"; h2?: string; markdown?: string; paragraphs: string[] };
+type TextBlock = { type: "section"; h2?: string; markdown?: string };
 type GalleryBlock = {
   type: "gallery";
   title?: string;
@@ -21,14 +21,13 @@ export type FormBlock = {
   title?: string;
   description?: string;
   buttonLabel?: string;
-  intent?: string;
   expanded: boolean;
 };
 type Card = { title: string; text: string; image?: GalleryImage; href?: string };
 type CardBlock = { type: "services"; title: string; description?: string; items: Card[] };
 type StatsBlock = { type: "stats"; items: { value: string; text: string }[] };
 type FAQBlock = { type: "faq"; title?: string; items: FAQItem[] };
-type LinksBlock = { type: "links" | "proposals"; title?: string; links: PageLink[] };
+type LinksBlock = { type: "links"; title?: string; links: PageLink[] };
 
 export type PageBlock =
   | HeroBlock | TextBlock | GalleryBlock | FormBlock
@@ -57,7 +56,7 @@ function mapImage(raw: unknown, baseUrl: string): GalleryImage | undefined {
   }
 }
 
-export function mapFAQ(raw: unknown): FAQItem[] {
+function mapFAQ(raw: unknown): FAQItem[] {
   return items(raw).flatMap((value) => {
     const item = asObject(value);
     const question = asText(item?.question);
@@ -66,38 +65,11 @@ export function mapFAQ(raw: unknown): FAQItem[] {
   });
 }
 
-export function mapLinks(raw: unknown, pages: PublicPage[]): PageLink[] {
+function mapLinks(raw: unknown, pages: PublicPage[]): PageLink[] {
   return items(raw).flatMap((value) => {
     const page = resolvePageLink(pages, value);
     return page ? [{ title: page.title, href: page.path }] : [];
   });
-}
-
-function mapForm(block: Record<string, unknown>): FormBlock {
-  const expanded = block.blockType === "leadForm"
-    || (block.blockType === "cta" && (
-      block.formVariant === "extended"
-      || (block.formVariant !== "short" && ["expanded", "extended"].includes(String(block.variant)))
-    ));
-
-  return {
-    type: "cta",
-    title: asText(block.title),
-    description: asText(block.description),
-    buttonLabel: asText(block.buttonLabel),
-    intent: asText(block.intent),
-    expanded,
-  };
-}
-
-export function mapBottomForm(raw: unknown): FormBlock | undefined {
-  const block = asObject(raw);
-  if (!block) return undefined;
-  const form = mapForm({ ...block, blockType: "cta" });
-  // An empty legacy group already received formVariant: "short" from Payload.
-  const configured = form.title || form.description || form.buttonLabel || form.intent
-    || form.expanded || asText(block.variant);
-  return configured ? form : undefined;
 }
 
 export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]): PageBlock[] {
@@ -129,10 +101,6 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
           type: "section",
           h2: asText(block.h2),
           markdown: asText(block.markdown),
-          paragraphs: items(block.paragraphs).flatMap((paragraph) => {
-            const text = asText(asObject(paragraph)?.text);
-            return text ? [text] : [];
-          }),
         }];
 
       case "gallery":
@@ -145,10 +113,15 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
           }),
         }];
 
-      case "cta":
       case "leadForm":
       case "shortCta":
-        return [mapForm(block)];
+        return [{
+          type: "cta",
+          title,
+          description: asText(block.description),
+          buttonLabel: asText(block.buttonLabel),
+          expanded: block.blockType === "leadForm",
+        }];
 
       case "services":
         return title ? [{
@@ -184,19 +157,6 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
 
       case "links":
         return [{ type: "links", title, links: mapLinks(block.pages, pages) }];
-
-      case "proposals":
-        return [{
-          type: "proposals",
-          title,
-          links: items(block.proposals).flatMap((item) => {
-            const proposal = asObject(item);
-            const slug = asText(proposal?.slug);
-            const name = asText(proposal?.title);
-            return slug && name && proposal?._status === "published"
-              ? [{ href: `/proposals/${encodeURIComponent(slug)}`, title: name }] : [];
-          }),
-        }];
 
       default:
         return [];
