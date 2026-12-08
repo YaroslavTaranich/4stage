@@ -8,12 +8,13 @@ import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaB
 import { getPublicPageIndex, getPublicPages, isPageSegment } from "./publicPages";
 
 const seoFields: CollectionConfig["fields"] = [
-  { name: "metaTitle", type: "text" },
-  { name: "metaDescription", type: "textarea" },
+  { name: "metaTitle", label: "Заголовок для поиска", type: "text" },
+  { name: "metaDescription", label: "Описание для поиска", type: "textarea" },
 ];
 
 export const Pages: CollectionConfig = {
   slug: "pages",
+  labels: { singular: "Страница", plural: "Страницы" },
   admin: {
     useAsTitle: "title",
     defaultColumns: ["title", "slug", "updatedAt"],
@@ -137,7 +138,7 @@ export const Pages: CollectionConfig = {
     }],
   },
   fields: [
-    { name: "title", type: "text", required: true },
+    { name: "title", label: "Название", type: "text", required: true },
     {
       name: "routeKey",
       type: "text",
@@ -155,6 +156,7 @@ export const Pages: CollectionConfig = {
     },
     {
       name: "slug",
+      label: "Сегмент адреса",
       type: "text",
       required: true,
       index: true,
@@ -188,6 +190,7 @@ export const Pages: CollectionConfig = {
     },
     {
       name: "seo",
+      label: "SEO",
       type: "group",
       fields: seoFields,
     },

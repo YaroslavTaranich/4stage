@@ -2,53 +2,59 @@ import type { GlobalConfig } from "payload";
 
 export const SiteHeader: GlobalConfig = {
   slug: "site-header",
-  label: "Site Header",
+  label: "Шапка сайта",
   access: {
     read: () => true,
   },
   fields: [
     {
       name: "logo",
+      label: "Логотип",
       type: "relationship",
       relationTo: "media",
       required: false,
     },
     {
       name: "logoWidth",
+      label: "Ширина логотипа",
       type: "number",
       required: false,
       min: 1,
       admin: {
-        description: "Logo width in px (example: 152)",
+        description: "Ширина в пикселях, например 152.",
       },
     },
     {
       name: "logoHeight",
+      label: "Высота логотипа",
       type: "number",
       required: false,
       min: 1,
       admin: {
-        description: "Logo height in px (example: 38)",
+        description: "Высота в пикселях, например 38.",
       },
     },
     {
       name: "menuItems",
+      label: "Пункты меню",
       type: "array",
       labels: {
-        singular: "Menu Item",
-        plural: "Menu Items",
+        singular: "Пункт меню",
+        plural: "Пункты меню",
       },
       fields: [
         {
           name: "label",
+          label: "Подпись",
           type: "text",
           required: false,
           admin: {
-            description: "Optional menu label override. If empty, page title will be used.",
+            description: "Если поле пустое, в меню используется название страницы.",
           },
         },
         {
           name: "page",
+          label: "Страница",
           type: "relationship",
           relationTo: "pages",
           required: true,
@@ -57,15 +63,17 @@ export const SiteHeader: GlobalConfig = {
     },
     {
       name: "phoneText",
+      label: "Номер телефона для показа",
       type: "text",
       required: false,
     },
     {
       name: "phoneHref",
+      label: "Ссылка для звонка",
       type: "text",
       required: false,
       admin: {
-        description: "Example: tel:+70000000000",
+        description: "Например, tel:+70000000000.",
       },
     },
   ],

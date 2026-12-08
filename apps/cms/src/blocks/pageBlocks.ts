@@ -44,7 +44,13 @@ const pageBlocks: Block[] = [
       { name: "eyebrow", label: "Надзаголовок", type: "text" },
       { name: "title", label: "Заголовок", type: "text", required: true },
       { name: "description", label: "Описание", type: "textarea" },
-      { name: "actions", label: "Кнопки", type: "array", fields: actionFields },
+      {
+        name: "actions",
+        label: "Кнопки",
+        type: "array",
+        labels: { singular: "Кнопка", plural: "Кнопки" },
+        fields: actionFields,
+      },
     ],
   },
   {
@@ -86,6 +92,7 @@ const pageBlocks: Block[] = [
         name: "items",
         label: "Карточки",
         type: "array",
+        labels: { singular: "Карточку", plural: "Карточки" },
         fields: [
           { name: "title", label: "Название", type: "text", required: true },
           { name: "text", label: "Описание", type: "textarea", required: true },
@@ -102,6 +109,7 @@ const pageBlocks: Block[] = [
       name: "items",
       label: "Показатели",
       type: "array",
+      labels: { singular: "Показатель", plural: "Показатели" },
       fields: [
         { name: "value", label: "Значение", type: "text", required: true },
         { name: "text", label: "Подпись", type: "textarea", required: true },
@@ -110,7 +118,7 @@ const pageBlocks: Block[] = [
   },
   {
     slug: "leadForm",
-    labels: { singular: "CTA", plural: "CTA" },
+    labels: { singular: "Подробная форма (CTA)", plural: "Подробные формы (CTA)" },
     fields: [
       ...formCopy,
       {
@@ -129,13 +137,23 @@ const pageBlocks: Block[] = [
       },
     ],
   },
-  { slug: "shortCta", labels: { singular: "Short CTA", plural: "Short CTA" }, fields: formCopy },
+  {
+    slug: "shortCta",
+    labels: { singular: "Короткая форма (Short CTA)", plural: "Короткие формы (Short CTA)" },
+    fields: formCopy,
+  },
   {
     slug: "faq",
     labels: { singular: "Вопросы и ответы", plural: "Вопросы и ответы" },
     fields: [
       { name: "title", label: "Заголовок", type: "text" },
-      { name: "items", label: "Вопросы и ответы", type: "array", fields: faqFields },
+      {
+        name: "items",
+        type: "array",
+        label: "Вопросы и ответы",
+        labels: { singular: "Вопрос", plural: "Вопросы и ответы" },
+        fields: faqFields,
+      },
     ],
   },
   {
@@ -151,6 +169,7 @@ const pageBlocks: Block[] = [
 export const pageLayout: BlocksField = {
   name: "layout",
   label: "Блоки страницы",
+  labels: { singular: "Блок", plural: "Блоки страницы" },
   type: "blocks",
   blocks: pageBlocks,
 };
