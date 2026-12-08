@@ -13,6 +13,7 @@ import styles from "./Gallery.module.css";
 
 type GalleryClientImage = {
   url: string;
+  alt?: string;
   title?: string;
 };
 
@@ -179,7 +180,8 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
               <div className={styles.imageCard}>
                 <Image
                   src={img.url}
-                  alt={img.title ?? "Галерея"}
+                  alt={img.alt ?? img.title ?? "Галерея"}
+                  title={img.title}
                   fill
                   sizes="(max-width: 980px) 100vw, 320px"
                   className={styles.image}
@@ -262,7 +264,8 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
             >
               <img
                 src={images[activeIndex].url}
-                alt={images[activeIndex].title ?? "Галерея"}
+                alt={images[activeIndex].alt ?? images[activeIndex].title ?? "Галерея"}
+                title={images[activeIndex].title}
                 className={styles.lightboxImage}
                 draggable={false}
               />
