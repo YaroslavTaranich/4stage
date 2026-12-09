@@ -108,9 +108,10 @@ async function fetchSiteHeaderFromCMS(pages: PublicPage[]): Promise<SiteHeaderCo
   const data = asObj(raw);
   const logo = asObj(data?.logo);
   const cmsLogoUrl = asString(logo?.url);
+  const mediaBaseUrl = process.env.PAYLOAD_PUBLIC_URL?.trim() || baseUrl;
 
   return {
-    logoUrl: cmsLogoUrl ? toAbsoluteUrl(cmsLogoUrl, baseUrl) : DEFAULT_SITE_HEADER.logoUrl,
+    logoUrl: cmsLogoUrl ? toAbsoluteUrl(cmsLogoUrl, mediaBaseUrl) : DEFAULT_SITE_HEADER.logoUrl,
     logoAlt: asString(logo?.alt) ?? DEFAULT_SITE_HEADER.logoAlt,
     logoWidth: asPositiveNumber(data?.logoWidth) ?? DEFAULT_SITE_HEADER.logoWidth,
     logoHeight: asPositiveNumber(data?.logoHeight) ?? DEFAULT_SITE_HEADER.logoHeight,
