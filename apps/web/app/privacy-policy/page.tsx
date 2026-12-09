@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main style={{ maxWidth: 860, margin: "0 auto", padding: "28px 20px 64px" }}>
+    <main className="siteProse">
       <h1>Политика конфиденциальности</h1>
       <p>
         Настоящая политика обработки персональных данных разработана в соответствии с

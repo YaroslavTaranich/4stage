@@ -1,0 +1,21 @@
+{
+  "name": "@4stage/widgets",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./labels.json": "./labels.json",
+    "./*.css": "./*.css",
+    "./*": "./*.tsx"
+  },
+  "dependencies": {
+    "@4stage/ui": "0.1.0",
+    "body-scroll-lock": "^3.1.2"
+  },
+  "devDependencies": {
+    "@types/body-scroll-lock": "^3.1.2"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "next": "^15"
+  }
+}

@@ -2,6 +2,7 @@ const path = require("path");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  transpilePackages: ["@4stage/ui", "@4stage/widgets"],
   outputFileTracingRoot: path.join(__dirname, "../.."),
   images: {
     // Local placeholders + remote images from MinIO/Payload.
