@@ -3,6 +3,7 @@ import {
 } from "payload";
 
 import { bundleUUID } from "./bundleCatalogue";
+import { proposalBlock } from "./proposalBlock";
 
 export const bundleCataloguePanel: UIField = {
   name: "bundleCatalogue",
@@ -187,6 +188,7 @@ const pageBlocks: Block[] = [
       { name: "pages", label: "Страницы", type: "relationship", relationTo: "pages", hasMany: true },
     ],
   },
+  proposalBlock,
 ];
 
 export const pageLayout: BlocksField = {
@@ -217,6 +219,7 @@ const filledBlock: Record<string, (block: LayoutBlock) => boolean> = {
   links: ({ pages }) => hasItems(pages),
   leadForm: () => true,
   shortCta: () => true,
+  proposalForm: () => true,
 };
 
 export function validatePageLayout(value: unknown) {

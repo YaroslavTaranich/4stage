@@ -1,3 +1,4 @@
+import type { PublishedBundle } from "./proposals";
 import { resolvePageLink, type PublicPage } from "./public-pages";
 
 export type PageLink = { href: string; title: string };
@@ -23,6 +24,14 @@ export type FormBlock = {
   buttonLabel?: string;
   expanded: boolean;
 };
+export type ProposalBlock = {
+  type: "proposalForm";
+  publishedVersion: string;
+  priceFromRub?: number;
+  publicComposition?: string;
+  reviewRider: boolean;
+  bundle: PublishedBundle;
+};
 type Card = { title: string; text: string; image?: GalleryImage; href?: string };
 type CardBlock = { type: "services"; title: string; description?: string; items: Card[] };
 type StatsBlock = { type: "stats"; items: { value: string; text: string }[] };
@@ -31,7 +40,7 @@ type LinksBlock = { type: "links"; title?: string; links: PageLink[] };
 
 export type PageBlock =
   | HeroBlock | TextBlock | GalleryBlock | FormBlock
-  | CardBlock | StatsBlock | FAQBlock | LinksBlock;
+  | CardBlock | StatsBlock | FAQBlock | LinksBlock | ProposalBlock;
 
 export function asObject(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" ? value as Record<string, unknown> : null;
@@ -122,6 +131,20 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
           buttonLabel: asText(block.buttonLabel),
           expanded: block.blockType === "leadForm",
         }];
+
+      case "proposalForm": {
+        const bundle = asObject(block.bundle);
+        const publishedVersion = asText(block.publishedVersion);
+        if (!publishedVersion || !asText(bundle?.id) || !items(bundle?.items).length) return [];
+        return [{
+          type: "proposalForm",
+          publishedVersion,
+          publicComposition: asText(block.publicComposition),
+          priceFromRub: typeof block.priceFromRub === "number" ? block.priceFromRub : undefined,
+          reviewRider: block.reviewRider === true,
+          bundle: bundle as PublishedBundle,
+        }];
+      }
 
       case "services":
         return title ? [{

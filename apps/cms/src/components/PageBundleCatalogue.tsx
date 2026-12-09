@@ -8,7 +8,7 @@ import styles from "./ProposalEditor.module.css";
 
 export function PageBundleCatalogue() {
   const { config } = useConfig();
-  const endpoint = `${config.routes.api}/proposals/make-smeta-bundles`;
+  const endpoint = `${config.routes.api}/pages/make-smeta-bundles`;
   const selectId = useId();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);

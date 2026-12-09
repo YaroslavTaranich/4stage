@@ -4,10 +4,11 @@ import { useId, useRef, useState, type FormEvent } from "react";
 
 import ConsentCheckbox from "components/ui/ConsentCheckbox";
 
-import styles from "./proposal.module.css";
+import styles from "./ProposalForm.module.css";
 
 export default function ProposalForm({ token, backline }: { token: string; backline: boolean }) {
   const consentId = useId();
+  const headingId = useId();
   const delivery = useRef<string | null>(null);
   const sending = useRef(false);
   const [consent, setConsent] = useState(false);
@@ -67,8 +68,8 @@ export default function ProposalForm({ token, backline }: { token: string; backl
   }
 
   return (
-    <section className={styles.formSection} aria-labelledby="proposal-form-title">
-      <h2 id="proposal-form-title">Оставить заявку</h2>
+    <section className={styles.formSection} aria-labelledby={headingId}>
+      <h2 id={headingId}>Оставить заявку</h2>
       {complete ? <p role="status">Заявка принята. Мы свяжемся с вами для уточнения деталей.</p> : (
         <form onSubmit={submit}>
           <fieldset disabled={pending || retrying} className={styles.fields}>

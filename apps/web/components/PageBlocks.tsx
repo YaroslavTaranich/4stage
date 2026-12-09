@@ -6,8 +6,10 @@ import FAQ from "components/FAQ";
 import Gallery from "components/Gallery";
 import Links from "components/Links";
 import Markdown from "components/Markdown";
+import ProposalForm from "components/ProposalForm";
 import Section from "components/Section";
 import type { HeroBlock, PageBlock } from "lib/page-blocks";
+import { formatStartingPrice, signOffer, type ProposalSource } from "lib/proposals";
 
 import styles from "./PageBlocks.module.css";
 
@@ -35,7 +37,9 @@ function Hero({ block, primary }: { block: HeroBlock; primary: boolean }) {
   );
 }
 
-function renderBlock(block: PageBlock, page: string, primary: boolean) {
+function renderBlock(
+  block: PageBlock, page: string, primary: boolean, source: ProposalSource,
+) {
   switch (block.type) {
     case "hero":
       return <Hero block={block} primary={primary} />;
@@ -55,6 +59,28 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
           buttonLabel={block.buttonLabel}
           expanded={block.expanded}
         />
+      );
+
+    case "proposalForm":
+      return (
+        <section className={styles.block}>
+          {block.priceFromRub != null && (
+            <p className={styles.lead}>{formatStartingPrice(block.priceFromRub)}</p>
+          )}
+          <h2 className={styles.blockTitle}>Состав комплекта</h2>
+          {block.publicComposition ? (
+            <Markdown>{block.publicComposition}</Markdown>
+          ) : (
+            <ul>
+              {block.bundle.items.map((item) => (
+                <li key={item.roleCode}>
+                  {item.roleName}{item.quantityMode === "fixed" ? ` × ${item.baseQuantity}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ProposalForm token={signOffer({ ...source, ...block })} backline={block.reviewRider} />
+        </section>
       );
 
     case "services":
@@ -111,11 +137,12 @@ function renderBlock(block: PageBlock, page: string, primary: boolean) {
 }
 
 export default function PageBlocks({
-  blocks, page, fallbackHero,
+  blocks, page, fallbackHero, source,
 }: {
   blocks: PageBlock[];
   page: string;
   fallbackHero: HeroBlock;
+  source: ProposalSource;
 }) {
   const heroIndex = blocks.findIndex((block) => block.type === "hero");
   return (
@@ -123,7 +150,7 @@ export default function PageBlocks({
       {heroIndex === -1 && <Hero block={fallbackHero} primary />}
       {blocks.map((block, index) => (
         <div key={`${block.type}-${index}`} className={styles.slot}>
-          {renderBlock(block, page, index === heroIndex)}
+          {renderBlock(block, page, index === heroIndex, source)}
         </div>
       ))}
     </div>

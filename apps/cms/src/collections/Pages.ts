@@ -3,7 +3,10 @@ import {
 } from "payload";
 
 import { bundleCataloguePanel, pageLayout, validatePageLayout } from "../blocks/pageBlocks";
-import { configuredPageBundles, validatePageBundles } from "../blocks/makeSmetaBundles";
+import {
+  bundleCatalogueEndpoint, configuredPageBundles, validatePageBundles,
+} from "../blocks/makeSmetaBundles";
+import { publishProposalBlocks } from "../blocks/proposalBlock";
 
 import { getPublicPageIndex, getPublicPages, isPageSegment } from "./publicPages";
 
@@ -43,7 +46,7 @@ export const Pages: CollectionConfig = {
     handler: async (req) => Response.json(await getPublicPageIndex(req), {
       headers: { "Cache-Control": "no-store" },
     }),
-  }],
+  }, bundleCatalogueEndpoint],
   hooks: {
     afterError: [({ result }) => {
       if (!result?.errors.some(({ data }) => (
@@ -83,6 +86,7 @@ export const Pages: CollectionConfig = {
       )) {
         const layout = data.layout === undefined ? originalDoc?.layout : data.layout;
         validatePageLayout(layout);
+        if (data.layout !== undefined) publishProposalBlocks(data.layout);
         if (configuredPageBundles(layout).length > 0) {
           const previous = originalDoc?.id == null ? null : await req.payload.findByID({
             collection: "pages",

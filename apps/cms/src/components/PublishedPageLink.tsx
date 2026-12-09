@@ -3,26 +3,10 @@ import type { TextFieldServerProps } from "payload";
 import { getPublicPages } from "../collections/publicPages";
 
 export async function PublishedPageLink({
-  collectionSlug, id, payload, req,
+  collectionSlug, id, req,
 }: TextFieldServerProps) {
-  if (id == null || (collectionSlug !== "pages" && collectionSlug !== "proposals")) return null;
-
-  let pathname;
-  if (collectionSlug === "pages") {
-    pathname = (await getPublicPages(req)).find((page) => page.id === Number(id))?.path;
-  } else {
-    const { docs: [document] } = await payload.find({
-      collection: "proposals",
-      where: { id: { equals: id }, _status: { equals: "published" } },
-      draft: false,
-      depth: 0,
-      limit: 1,
-      select: { slug: true },
-      overrideAccess: false,
-      req,
-    });
-    if (document?.slug) pathname = `/proposals/${encodeURIComponent(document.slug)}`;
-  }
+  if (id == null || collectionSlug !== "pages") return null;
+  const pathname = (await getPublicPages(req)).find((page) => page.id === Number(id))?.path;
   if (!pathname) return null;
 
   const siteUrl = process.env.SITE_URL?.trim() ||

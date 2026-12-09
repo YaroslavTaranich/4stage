@@ -15,7 +15,39 @@ describe("Page block catalogue", () => {
 
     expect(slugs(Pages)).toEqual([
       "hero", "section", "gallery", "services", "stats", "leadForm", "shortCta", "faq", "links",
+      "proposalForm",
     ]);
+  });
+
+  it("requires a bundle and versions the snapshot when publishing a proposal page", async () => {
+    const hook = Pages.hooks?.beforeChange?.[0];
+    if (!hook) throw new Error("Missing publication validation");
+    const block = { blockType: "proposalForm" };
+    const args: Parameters<typeof hook>[0] = {
+      collection: {} as Parameters<typeof hook>[0]["collection"],
+      context: {},
+      data: { _status: "published", layout: [block] },
+      operation: "create",
+      req: {} as Parameters<typeof hook>[0]["req"],
+    };
+
+    await expect(hook(args)).rejects.toMatchObject({
+      data: { errors: [{ path: "layout.0.bundle" }] },
+    });
+    await expect(hook({ ...args, data: { ...args.data, _status: "draft" } })).resolves.toMatchObject({
+      layout: [block],
+    });
+
+    const bundle = {
+      id: "69d478c0-9577-44bc-8380-7786458537ae",
+      items: [{ roleName: "Микрофон" }],
+    };
+    await expect(hook({
+      ...args,
+      data: { ...args.data, layout: [{ ...block, bundle, publishedVersion: "previous" }] },
+    })).resolves.toMatchObject({
+      layout: [{ bundle, publishedVersion: expect.stringMatching(/^[\da-f-]{36}$/i) }],
+    });
   });
 
   it("rejects publishing a page without filled blocks", async () => {

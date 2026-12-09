@@ -2,20 +2,14 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-type Photo = { url: string; alt?: string | null };
 type Item = { roleCode: string; roleName: string; baseQuantity: number; quantityMode: string };
-export type PublishedProposal = {
-  id: number;
-  slug: string;
-  title: string;
-  description: string;
-  priceFromRub?: number | null;
-  reviewRider?: boolean;
+export type PublishedBundle = { id: string; event_type?: string | null; items: Item[] };
+export type ProposalSource = { id: number; path: string; title: string };
+type PublishedProposal = ProposalSource & {
+  priceFromRub?: number;
+  reviewRider: boolean;
   publishedVersion: string;
-  publicComposition?: string | null;
-  cover: Photo;
-  photos?: Photo[];
-  bundle: { id: string; event_type?: string | null; items: Item[] };
+  bundle: PublishedBundle;
 };
 
 type Offer = {
@@ -31,28 +25,6 @@ type Offer = {
     reviewRider: boolean;
   };
 };
-
-export async function getProposal(slug: string): Promise<PublishedProposal | null> {
-  const base = process.env.PAYLOAD_URL;
-  if (!base) throw new Error("Missing PAYLOAD_URL");
-  const url = new URL("/api/proposals", base);
-  url.search = new URLSearchParams({
-    "where[slug][equals]": slug,
-    "where[_status][equals]": "published",
-    depth: "1",
-    limit: "1",
-  }).toString();
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error("Не удалось загрузить предложение.");
-  const { docs } = await response.json() as { docs: PublishedProposal[] };
-  const doc = docs[0];
-  if (!doc?.publishedVersion || !doc.bundle?.items?.length) return null;
-  return doc;
-}
-
-export function proposalPhotoUrl(url: string) {
-  return new URL(url, process.env.PAYLOAD_PUBLIC_URL || process.env.PAYLOAD_URL).href;
-}
 
 export function makeSmetaToken() {
   const token = process.env.FOURSTAGE_INTEGRATION_TOKEN;
@@ -75,7 +47,7 @@ export function signOffer(doc: PublishedProposal) {
       id: String(doc.id),
       version: doc.publishedVersion,
       title: doc.title,
-      url: new URL(`/proposals/${encodeURIComponent(doc.slug)}`, siteUrl).href,
+      url: new URL(doc.path, siteUrl).href,
       priceFromRub: doc.priceFromRub ?? undefined,
       reviewRider: doc.reviewRider === true,
     },

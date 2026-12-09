@@ -1,4 +1,4 @@
-import { ValidationError } from "payload";
+import { ValidationError, type Endpoint } from "payload";
 
 import { bundleUUID } from "./bundleCatalogue";
 
@@ -49,3 +49,27 @@ export async function validatePageBundles(layout: unknown, previous: unknown) {
   });
   if (errors.length) throw new ValidationError({ errors });
 }
+
+export const bundleCatalogueEndpoint: Endpoint = {
+  path: "/make-smeta-bundles",
+  method: "get",
+  handler: async (req) => {
+    if (!req.user) return new Response(null, { status: 401 });
+    const params = new URL(req.url ?? "", "http://localhost").searchParams;
+    const id = params.get("id");
+    const page = params.get("page") ?? "1";
+    if ((id && !bundleUUID.test(id)) || !/^\d{1,6}$/.test(page)) {
+      return new Response(null, { status: 400 });
+    }
+
+    try {
+      const path = id ? `/${id}` : `?page=${page}`;
+      const upstream = await fetchBundleCatalogue(path);
+      if (upstream.status === 404) return new Response(null, { status: 404 });
+      if (!upstream.ok) throw new Error("Make Smeta request failed");
+      return Response.json(await upstream.json(), { headers: { "Cache-Control": "no-store" } });
+    } catch {
+      return Response.json({ error: "Make Smeta недоступна" }, { status: 503 });
+    }
+  },
+};

@@ -13,6 +13,8 @@ export interface SEOPageMeta {
 }
 
 export interface SEOPage extends Record<string, unknown> {
+  id: number
+  title: string
   slug: string
   path: string
   breadcrumbs?: Breadcrumb[]
@@ -74,6 +76,8 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
   const blocks = mapPageBlocks(doc.layout, baseUrl, pages);
 
   return {
+    id: entry.id,
+    title: entry.title,
     slug: entry.slug,
     path: entry.path,
     breadcrumbs: entry.breadcrumbs,

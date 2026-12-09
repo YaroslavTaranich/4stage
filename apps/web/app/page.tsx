@@ -25,6 +25,7 @@ export default async function HomePage() {
     <main>
       <PageBlocks
         blocks={page.blocks}
+        source={page}
         page="home"
         fallbackHero={{
           type: "hero",

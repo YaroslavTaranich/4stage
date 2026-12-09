@@ -10,7 +10,7 @@ type PublicPage = {
 };
 
 const reservedRoots = new Set([
-  "_next", "api", "privacy-policy", "proposals", "robots.txt", "sitemap.xml",
+  "_next", "api", "privacy-policy", "robots.txt", "sitemap.xml",
   "logo_new.png", "logo512.svg",
 ]);
 

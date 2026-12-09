@@ -35,10 +35,13 @@ function ItemList({ items, previous }: { items: BundleItem[]; previous?: BundleI
 
 export function BundlePicker({ path, readOnly }: JSONFieldClientProps) {
   const { config } = useConfig();
-  const { value, setValue, showError, errorMessage } = useField<Bundle>({ path });
-  const { value: price, setValue: setPrice } = useField<number | null>({ path: "priceFromRub" });
-  const { value: copy, setValue: setCopy } = useField<string | null>({ path: "publicComposition" });
-  const endpoint = `${config.routes.api}/proposals/make-smeta-bundles`;
+  const {
+    value, setValue, showError, errorMessage, path: bundlePath,
+  } = useField<Bundle>({ potentiallyStalePath: path });
+  const prefix = bundlePath.slice(0, bundlePath.lastIndexOf(".") + 1);
+  const { value: price, setValue: setPrice } = useField<number | null>({ path: `${prefix}priceFromRub` });
+  const { value: copy, setValue: setCopy } = useField<string | null>({ path: `${prefix}publicComposition` });
+  const endpoint = `${config.routes.api}/pages/make-smeta-bundles`;
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [list, setList] = useState<BundlePage>();

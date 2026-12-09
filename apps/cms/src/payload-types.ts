@@ -70,7 +70,6 @@ export interface Config {
     users: User;
     media: Media;
     pages: Page;
-    proposals: Proposal;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -81,7 +80,6 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
-    proposals: ProposalsSelect<false> | ProposalsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -236,6 +234,9 @@ export interface Page {
             items?:
               | {
                   title: string;
+                  /**
+                   * Поддерживает Markdown. Можно вставить состав комплекта.
+                   */
                   text: string;
                   image?: (number | null) | Media;
                   page?: (number | null) | Page;
@@ -283,6 +284,9 @@ export interface Page {
             items?:
               | {
                   question: string;
+                  /**
+                   * Поддерживает Markdown. Можно добавлять списки, ссылки и выделение.
+                   */
                   answer: string;
                   id?: string | null;
                 }[]
@@ -298,42 +302,32 @@ export interface Page {
             blockName?: string | null;
             blockType: 'links';
           }
+        | {
+            /**
+             * Подставляется при импорте состава. Можно изменить вручную.
+             */
+            priceFromRub?: number | null;
+            reviewRider?: boolean | null;
+            bundle:
+              | {
+                  [k: string]: unknown;
+                }
+              | unknown[]
+              | string
+              | number
+              | boolean
+              | null;
+            /**
+             * Маркированный список Markdown. Начинайте каждую позицию с «- ». Пустое поле показывает исходный состав комплекта.
+             */
+            publicComposition?: string | null;
+            publishedVersion?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'proposalForm';
+          }
       )[]
     | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "proposals".
- */
-export interface Proposal {
-  id: number;
-  title: string;
-  slug: string;
-  description: string;
-  cover: number | Media;
-  photos?: (number | Media)[] | null;
-  /**
-   * Подставляется при импорте состава. Можно изменить вручную.
-   */
-  priceFromRub?: number | null;
-  reviewRider?: boolean | null;
-  bundle:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Маркированный список Markdown. Начинайте каждую позицию с «- ». Пустое поле показывает исходный состав.
-   */
-  publicComposition?: string | null;
-  publishedVersion?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -373,10 +367,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pages';
         value: number | Page;
-      } | null)
-    | ({
-        relationTo: 'proposals';
-        value: number | Proposal;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -591,26 +581,18 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        proposalForm?:
+          | T
+          | {
+              priceFromRub?: T;
+              reviewRider?: T;
+              bundle?: T;
+              publicComposition?: T;
+              publishedVersion?: T;
+              id?: T;
+              blockName?: T;
+            };
       };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "proposals_select".
- */
-export interface ProposalsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  description?: T;
-  cover?: T;
-  photos?: T;
-  priceFromRub?: T;
-  reviewRider?: T;
-  bundle?: T;
-  publicComposition?: T;
-  publishedVersion?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -663,17 +645,17 @@ export interface SiteHeader {
   id: number;
   logo?: (number | null) | Media;
   /**
-   * Logo width in px (example: 152)
+   * Ширина в пикселях, например 152.
    */
   logoWidth?: number | null;
   /**
-   * Logo height in px (example: 38)
+   * Высота в пикселях, например 38.
    */
   logoHeight?: number | null;
   menuItems?:
     | {
         /**
-         * Optional menu label override. If empty, page title will be used.
+         * Если поле пустое, в меню используется название страницы.
          */
         label?: string | null;
         page: number | Page;
@@ -682,7 +664,7 @@ export interface SiteHeader {
     | null;
   phoneText?: string | null;
   /**
-   * Example: tel:+70000000000
+   * Например, tel:+70000000000.
    */
   phoneHref?: string | null;
   updatedAt?: string | null;

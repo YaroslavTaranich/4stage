@@ -88,6 +88,7 @@ export default async function Page({
       )}
       <PageBlocks
         blocks={page.blocks}
+        source={page}
         page={slug.join("/")}
         fallbackHero={{
           type: "hero",
