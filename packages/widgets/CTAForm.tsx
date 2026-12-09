@@ -20,6 +20,7 @@ type CTAFormProps = {
   buttonLabel?: string;
   expanded?: boolean;
   submitLead?: typeof fetch;
+  privacyPolicyHref?: string;
 };
 
 export default function CTAForm({
@@ -30,6 +31,7 @@ export default function CTAForm({
   buttonLabel = "Оставить заявку",
   expanded = false,
   submitLead = fetch,
+  privacyPolicyHref,
 }: CTAFormProps) {
   const consentId = useId();
   const heading = title ?? (expanded ? labels.leadForm : labels.shortCta);
@@ -214,6 +216,7 @@ export default function CTAForm({
             ) : null}
 
             <ConsentCheckbox
+              privacyPolicyHref={privacyPolicyHref}
               id={consentId}
               checked={consent}
               onChange={setConsent}

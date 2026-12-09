@@ -34,6 +34,7 @@ for (const [slug, label] of Object.entries(labels)) {
 }
 
 const postcss = require("postcss");
+const { checkInlineStyles } = require("./check-inline-styles.cjs");
 const tokenPath = "packages/ui/tokens.css";
 const tokens = new Set();
 postcss.parse(read(tokenPath)).walkDecls((decl) => tokens.add(decl.prop));
@@ -43,6 +44,9 @@ const lengthsOrNumbers = /(?<![\w.-])-?\d+(?:\.\d+)?(?:px|rem|em|vh|vw|vmin|vmax
 const colorLiterals = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab)\(|\b(?:black|white|transparent)\b/i;
 
 function checkStyles(file) {
+  if (/\.[jt]sx$/.test(file)) {
+    violations.push(...checkInlineStyles(file, read(file), tokens));
+  }
   if (file.endsWith(".css") && file !== tokenPath) {
     postcss.parse(read(file), { from: file }).walkDecls((decl) => {
       const report = (reason) => violations.push(`${file}:${decl.source.start.line}: ${reason}`);

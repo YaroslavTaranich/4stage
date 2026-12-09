@@ -1,17 +1,27 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect } from "storybook/test";
+import { expect, within } from "storybook/test";
 import CTAForm from "@4stage/widgets/CTAForm";
 
-import { rejectDemoLead, submitDemoLead } from "./fixtures";
+import { pageStoryLinks, rejectDemoLead, submitDemoLead } from "./fixtures";
 import { fillAndSubmit } from "./lead-interactions";
 
 export default {
   title: "Блоки/Подробная форма (CTA)",
   component: CTAForm,
-  args: { page: "demo", expanded: true, submitLead: submitDemoLead },
+  args: { page: "demo", expanded: true, submitLead: submitDemoLead, privacyPolicyHref: pageStoryLinks.policy },
 } satisfies Meta<typeof CTAForm>;
 
-export const Default: StoryObj<typeof CTAForm> = {};
+export const Default: StoryObj<typeof CTAForm> = {
+  async play({ canvasElement }) {
+    const link = within(canvasElement).getByRole<HTMLAnchorElement>("link", {
+      name: "политикой конфиденциальности",
+    });
+    const target = new URL(link.href);
+    const catalog = new URL("./", canvasElement.ownerDocument.URL);
+    await expect(target.pathname).toBe(catalog.pathname);
+    await expect(target.searchParams.get("path")).toBe("/story/страницы-лейаут--policy");
+  },
+};
 export const Success: StoryObj<typeof CTAForm> = {
   async play({ canvasElement }) {
     const canvas = await fillAndSubmit(canvasElement, true);

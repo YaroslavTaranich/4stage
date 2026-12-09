@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import styles from "./FormControls.module.css";
 
 type ConsentCheckboxProps = {
@@ -9,6 +7,7 @@ type ConsentCheckboxProps = {
   onChange: (checked: boolean) => void;
   error?: string;
   id?: string;
+  privacyPolicyHref?: string;
 };
 
 export default function ConsentCheckbox({
@@ -16,6 +15,7 @@ export default function ConsentCheckbox({
   onChange,
   error,
   id = "consent",
+  privacyPolicyHref = "/privacy-policy",
 }: ConsentCheckboxProps) {
   return (
     <div className={styles.checkboxField}>
@@ -30,9 +30,9 @@ export default function ConsentCheckbox({
         />
         <span>
           Я даю согласие на обработку персональных данных в соответствии с{" "}
-          <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer">
+          <a href={privacyPolicyHref} target="_blank" rel="noopener noreferrer">
             политикой конфиденциальности
-          </Link>
+          </a>
         </span>
       </label>
       {error ? (

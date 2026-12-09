@@ -1,5 +1,9 @@
 import logo from "../../web/public/logo_new.png?url";
 
+export const pageStoryLinks = {
+  policy: `./?path=/story/${encodeURIComponent("страницы-лейаут--policy")}`,
+};
+
 const logoUrl = logo;
 const firstImage = { url: logoUrl, alt: "Логотип 4stage", title: "Логотип 4stage" };
 

@@ -13,7 +13,7 @@ import Stats from "@4stage/widgets/Stats";
 
 import styles from "@4stage/widgets/Blocks.module.css";
 import PrivacyPolicyPage from "../../web/app/privacy-policy/page";
-import { composition, faq, header, hero, images, links, services, stats, submitDemoLead } from "./fixtures";
+import { composition, faq, header, hero, images, links, pageStoryLinks, services, stats, submitDemoLead } from "./fixtures";
 
 function PageExample({ kind }: { kind: "home" | "bundle" | "policy" }) {
   return (
@@ -31,7 +31,7 @@ function PageExample({ kind }: { kind: "home" | "bundle" | "policy" }) {
               <Stats block={stats} />
               <FAQ items={faq} />
               <Links related={links} />
-              <div id="request"><CTAForm expanded={kind === "bundle"} page="demo" submitLead={submitDemoLead} /></div>
+              <div id="request"><CTAForm expanded={kind === "bundle"} page="demo" submitLead={submitDemoLead} privacyPolicyHref={pageStoryLinks.policy} /></div>
             </div>
           </main>
         )}

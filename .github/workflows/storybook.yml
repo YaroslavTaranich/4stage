@@ -19,6 +19,7 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
+      - run: node --test scripts/check-inline-styles.test.cjs
       - run: yarn check:design
       - run: yarn workspace @4stage/storybook typecheck
       - run: yarn build:storybook

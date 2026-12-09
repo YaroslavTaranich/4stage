@@ -31,3 +31,23 @@
   height: var(--space-12);
   background: var(--accent);
 }
+
+.swatch[data-tone="bg"] { background-color: var(--bg); }
+.swatch[data-tone="surface"] { background-color: var(--surface); }
+.swatch[data-tone="surface-soft"] { background-color: var(--surface-soft); }
+.swatch[data-tone="line"] { background-color: var(--line); }
+.swatch[data-tone="text"] { background-color: var(--text); }
+.swatch[data-tone="text-muted"] { background-color: var(--text-muted); }
+.swatch[data-tone="accent"] { background-color: var(--accent); }
+.swatch[data-tone="accent-strong"] { background-color: var(--accent-strong); }
+.swatch[data-tone="color-error"] { background-color: var(--color-error); }
+.swatch[data-tone="color-success"] { background-color: var(--color-success); }
+
+.spacingBar[data-size="4"] { width: var(--space-4); }
+.spacingBar[data-size="8"] { width: var(--space-8); }
+.spacingBar[data-size="12"] { width: var(--space-12); }
+.spacingBar[data-size="16"] { width: var(--space-16); }
+.spacingBar[data-size="20"] { width: var(--space-20); }
+.spacingBar[data-size="24"] { width: var(--space-24); }
+.spacingBar[data-size="32"] { width: var(--space-32); }
+.spacingBar[data-size="64"] { width: var(--space-64); }
