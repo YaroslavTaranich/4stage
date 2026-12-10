@@ -1,0 +1,4 @@
+@custom-media --viewport-wide (max-width: 900px);
+@custom-media --viewport-form (max-width: 780px);
+@custom-media --viewport-gallery (max-width: 620px);
+@custom-media --viewport-compact (max-width: 580px);
