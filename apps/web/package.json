@@ -1,0 +1,28 @@
+{
+  "name": "@4stage/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint --config ../../.eslintrc.cjs --ignore-path ../../.eslintignore \"./**/*.{ts,tsx}\""
+  },
+  "dependencies": {
+    "body-scroll-lock": "^3.1.2",
+    "micromark": "^4.0.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "next": "^15.0.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/body-scroll-lock": "^3.1.2",
+    "@types/node": "^25.5.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "5.4.5"
+  }
+}
