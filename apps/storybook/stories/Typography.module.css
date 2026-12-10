@@ -1,0 +1,44 @@
+.catalog,
+.specimens {
+  display: grid;
+  gap: var(--space-24);
+}
+
+.catalog {
+  max-width: var(--prose-width);
+}
+
+.catalog :is(h1, h2, h3) {
+  margin: var(--zero);
+}
+
+.specimens {
+  list-style: none;
+  padding: var(--zero);
+  margin: var(--zero);
+}
+
+.sample {
+  display: grid;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: var(--border-1) solid var(--line);
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-4);
+  font-size: var(--text-14);
+}
+
+.caption code {
+  font-size: var(--text-13);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}

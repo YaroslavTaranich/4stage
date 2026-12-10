@@ -3,7 +3,7 @@
   border: var(--border-1) solid var(--color-control-border);
   background: var(--color-control-background);
   color: var(--text);
-  border-radius: var(--radius-12);
+  border-radius: var(--radius-control);
   font: inherit;
   transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
 }
@@ -36,25 +36,60 @@
 }
 
 .button {
-  height: var(--size-46);
-  border-radius: var(--radius-12);
-  border: var(--border-1) solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: var(--weight-700);
-  font-size: var(--text-15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-height);
+  min-width: var(--zero);
+  max-width: var(--size-full);
+  padding: var(--space-8) var(--button-padding-inline);
+  border: none;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--button-text-size);
+  font-weight: var(--button-weight);
+  line-height: var(--leading-heading);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
   cursor: pointer;
-  transition: transform var(--duration-fast) ease, filter var(--duration-fast) ease;
+  transition: background-color var(--duration-fast) ease;
 }
 
-.button:hover {
-  transform: translateY(var(--size-minus-1));
-  filter: brightness(var(--size-1-02));
+.button[data-size="compact"] {
+  min-height: var(--button-height-compact);
+  padding: var(--space-6) var(--button-padding-inline-compact);
+  font-size: var(--button-text-size-compact);
+}
+
+.button[data-variant="primary"] {
+  color: var(--color-on-button-primary);
+  background: var(--color-button-primary);
+}
+
+.button[data-variant="primary"]:not(:disabled):hover {
+  background: var(--color-button-primary-hover);
+}
+
+.button[data-variant="primary"]:not(:disabled):active {
+  background: var(--color-button-primary-active);
+}
+
+.button[data-variant="secondary"] {
+  color: var(--text);
+  background: var(--color-button-secondary);
+}
+
+.button[data-variant="secondary"]:not(:disabled):hover {
+  background: var(--color-button-secondary-hover);
+}
+
+.button[data-variant="secondary"]:not(:disabled):active {
+  background: var(--color-button-secondary-active);
 }
 
 .button:disabled {
   cursor: not-allowed;
-  transform: none;
   opacity: var(--opacity-0-7);
 }
 
@@ -83,14 +118,6 @@
   accent-color: var(--accent);
 }
 
-.checkboxLabel a {
-  color: var(--accent);
-}
-
-.checkboxLabel a:hover {
-  color: var(--accent-strong);
-}
-
 .fieldLabel {
   display: block;
   font-size: var(--text-14);
@@ -106,18 +133,4 @@
   margin: var(--zero);
   font-size: var(--text-13);
   color: var(--color-error);
-}
-
-.actionLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-inline: var(--space-16);
-  text-decoration: none;
-}
-
-.secondary {
-  color: var(--text);
-  background: var(--surface-soft);
-  border-color: var(--line);
 }

@@ -27,6 +27,7 @@ export default function ConsentCheckbox({
           onChange={(event) => onChange(event.target.checked)}
           required
           aria-invalid={error ? "true" : "false"}
+          aria-describedby={error ? `${id}-error` : undefined}
         />
         <span>
           Я даю согласие на обработку персональных данных в соответствии с{" "}
@@ -36,7 +37,7 @@ export default function ConsentCheckbox({
         </span>
       </label>
       {error ? (
-        <p role="alert" className={styles.fieldError}>
+        <p id={`${id}-error`} role="alert" className={styles.fieldError}>
           {error}
         </p>
       ) : null}

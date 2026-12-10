@@ -3,6 +3,7 @@
 
 :root {
   color-scheme: dark;
+  scroll-padding-block-start: calc(var(--site-header-height) + var(--space-12));
 }
 
 html,
@@ -39,8 +40,15 @@ p {
   color: var(--text-muted);
 }
 
-a {
-  color: inherit;
+a:where([href]) {
+  color: var(--text);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--link-underline-thickness);
+  text-underline-offset: var(--link-underline-offset);
+}
+
+a:where([href]:hover) {
+  text-decoration-thickness: var(--link-underline-hover-thickness);
 }
 
 .siteContainer {

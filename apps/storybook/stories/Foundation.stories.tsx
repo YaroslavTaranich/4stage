@@ -1,28 +1,77 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import Markdown from "@4stage/ui/Markdown";
-import Field from "@4stage/ui/Field";
-import Input from "@4stage/ui/Input";
-import Textarea from "@4stage/ui/Textarea";
-import ConsentCheckbox from "@4stage/ui/ConsentCheckbox";
+import tokenSource from "../../../packages/ui/tokens.css?raw";
 
-import { composition, pageStoryLinks } from "./fixtures";
 import styles from "./Foundation.module.css";
 
-const colors = ["bg", "surface", "surface-soft", "line", "text", "text-muted", "accent", "accent-strong", "color-error", "color-success"];
+const groups = {
+  foundation: "Фоны, текст и границы",
+  interaction: "Акценты, кнопки и состояния",
+  media: "Галерея и медиа",
+};
+
+const coreColors = new Set(["--bg", "--surface", "--surface-soft", "--line", "--text", "--text-muted", "--accent", "--accent-strong"]);
+
+const colors = Array.from(tokenSource.matchAll(/^(?:[ \t]+)(--[\w-]+): ([^;]+);/gm), ([, name, value]) => ({
+  name,
+  value,
+})).filter(({ name }) => coreColors.has(name) || name.startsWith("--color-"));
+
+function colorGroup(name: string): keyof typeof groups {
+  if (/photo|gallery|media|overlay|dialog/.test(name)) return "media";
+  if (/accent|button|focus|control|error|success|placeholder|link|hero|glow/.test(name)) return "interaction";
+  return "foundation";
+}
+
+const swatchesCss = colors.map(({ name }) =>
+  `.${styles.sample}[data-palette-token="${name}"] { background-color: var(${name}); }`
+).join("\n");
+
+const radii = [
+  ["control", "Поля и кнопки"],
+  ["card", "Карточки и фото"],
+  ["section", "Секции и диалоги"],
+  ["pill", "Круглые элементы и метки"],
+];
 
 const meta = { title: "UI-кит/Основы" } satisfies Meta;
 export default meta;
 
 export const Palette: StoryObj = {
+  name: "Палитра",
   render: () => (
-    <div className={styles.palette}>
-      {colors.map((name) => (
-        <span key={name} className={styles.swatch} data-tone={name}>
-          <code>--{name}</code>
-        </span>
+    <div className={styles.guide}>
+      <style>{swatchesCss}</style>
+      {Object.entries(groups).map(([group, label]) => (
+        <section key={group}>
+          <h2>{label}</h2>
+          <ul className={styles.palette}>
+            {colors.filter(({ name }) => colorGroup(name) === group).map(({ name, value }) => (
+              <li key={name} className={styles.swatch}>
+                <span className={styles.sample} data-palette-token={name} aria-hidden="true" />
+                <code className={styles.tokenName}>{name}</code>
+                <span className={styles.tokenValue}>{value}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
     </div>
+  ),
+};
+
+export const Radii: StoryObj = {
+  name: "Скругления",
+  render: () => (
+    <ul className={styles.palette}>
+      {radii.map(([name, label]) => (
+        <li key={name} className={styles.swatch}>
+          <span className={styles.radiusSample} data-radius={name} aria-hidden="true" />
+          <code className={styles.tokenName}>--radius-{name}</code>
+          <span className={styles.tokenValue}>{label}</span>
+        </li>
+      ))}
+    </ul>
   ),
 };
 
@@ -36,30 +85,5 @@ export const Spacing: StoryObj = {
         </div>
       ))}
     </div>
-  ),
-};
-
-export const Typography: StoryObj = {
-  render: () => (
-    <div className="siteProse">
-      <h1>Звук и свет для мероприятий</h1>
-      <h2>Состав комплекта</h2>
-      <h3>Акустика для открытой площадки</h3>
-      <p>Доставим оборудование, смонтируем и настроим его к началу мероприятия.</p>
-      <a href="#more">Подробнее о комплекте</a>
-    </div>
-  ),
-};
-
-export const MarkdownContent: StoryObj = { render: () => <Markdown>{composition}</Markdown> };
-
-export const FormControls: StoryObj = {
-  render: () => (
-    <form className="siteProse">
-      <Field label="Имя" required><Input placeholder="Иван" required /></Field>
-      <Field label="Телефон" error="Введите телефон"><Input type="tel" aria-invalid /></Field>
-      <Field label="Описание"><Textarea placeholder="Опишите мероприятие" /></Field>
-      <ConsentCheckbox checked onChange={() => {}} privacyPolicyHref={pageStoryLinks.policy} />
-    </form>
   ),
 };

@@ -19,12 +19,3 @@
   gap: var(--space-10);
   overflow-wrap: anywhere;
 }
-
-.breadcrumbs a {
-  color: var(--text);
-  text-underline-offset: var(--size-3);
-}
-
-.breadcrumbs a:hover {
-  color: var(--accent-strong);
-}

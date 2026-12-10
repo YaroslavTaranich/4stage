@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 
+import Button from "@4stage/ui/Button";
 import ConsentCheckbox from "@4stage/ui/ConsentCheckbox";
 
 import styles from "./ProposalForm.module.css";
@@ -95,9 +96,9 @@ export default function ProposalForm({ token, backline }: { token: string; backl
               <ConsentCheckbox id={consentId} checked={consent} onChange={setConsent} />
             </div>
           </fieldset>
-          <button type="submit" className={styles.submit} disabled={pending}>
+          <Button type="submit" className={styles.submit} disabled={pending}>
             {pending ? "Отправляем…" : "Отправить заявку"}
-          </button>
+          </Button>
           {error && <p role="alert">{error}</p>}
         </form>
       )}

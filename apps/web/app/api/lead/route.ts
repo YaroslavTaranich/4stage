@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseLeadPhone } from "@4stage/ui/phone";
 
 type LeadPayload = {
   name: string;
@@ -29,7 +30,7 @@ function normalizeLeadPayload(raw: unknown): LeadPayload | null {
 
   const obj = raw as Partial<LeadPayload>;
   const name = typeof obj.name === "string" ? obj.name.trim() : "";
-  const phone = typeof obj.phone === "string" ? obj.phone.trim() : "";
+  const { phone } = parseLeadPhone(typeof obj.phone === "string" ? obj.phone : "");
   const page = typeof obj.page === "string" ? obj.page.trim() : "";
   const consent = obj.consent === true;
   const intent = typeof obj.intent === "string" ? obj.intent.trim() : undefined;

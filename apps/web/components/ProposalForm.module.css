@@ -22,24 +22,14 @@
   margin-top: var(--space-5);
   padding: var(--space-8) var(--space-10);
   border: var(--border-1) solid var(--color-control-border);
-  border-radius: var(--radius-6);
-  background: var(--color-white);
-  color: var(--accent-contrast);
+  border-radius: var(--radius-control);
+  background: var(--color-control-background);
+  color: var(--text);
   font: inherit;
 }
 
 .fields textarea { resize: vertical; }
-.submit {
-  margin-top: var(--space-16);
-  min-height: var(--size-44);
-  padding: var(--space-8) var(--space-16);
-  border: var(--zero);
-  border-radius: var(--radius-6);
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font: inherit;
-  font-weight: var(--weight-700);
-}
+.submit { margin-top: var(--space-16); }
 .full { grid-column: 1 / -1; }
 
 @media (--viewport-compact) {

@@ -9,7 +9,7 @@
 
 .hero {
   border: var(--border-1) solid var(--line);
-  border-radius: var(--radius-24);
+  border-radius: var(--radius-section);
   padding: var(--space-32);
   background: linear-gradient(var(--size-135-deg), var(--color-hero-start), var(--color-hero-end)),
     var(--surface);
@@ -23,10 +23,7 @@
   font-weight: var(--weight-700);
   letter-spacing: var(--tracking-0-09);
   text-transform: uppercase;
-  color: var(--accent-contrast);
-  background: var(--accent);
-  border-radius: var(--radius-999);
-  padding: var(--space-7) var(--space-11);
+  color: var(--accent-strong);
 }
 
 .title {
@@ -54,7 +51,7 @@
 
 .statCard {
   border: var(--border-1) solid var(--line);
-  border-radius: var(--radius-16);
+  border-radius: var(--radius-card);
   padding: var(--space-16);
   background: var(--surface-soft);
 }
@@ -95,7 +92,7 @@
 
 .card {
   border: var(--border-1) solid var(--line);
-  border-radius: var(--radius-14);
+  border-radius: var(--radius-card);
   padding: var(--space-16);
   background: var(--surface-soft);
 }

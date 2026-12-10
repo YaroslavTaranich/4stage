@@ -1,8 +1,10 @@
+import { useId } from "react";
 import Markdown from "@4stage/ui/Markdown";
-type FAQItem = { question: string; answer: string };
 
 import labels from "./labels.json";
 import styles from "./FAQ.module.css";
+
+type FAQItem = { question: string; answer: string };
 
 type FAQProps = {
   title?: string;
@@ -10,17 +12,23 @@ type FAQProps = {
 };
 
 export default function FAQ({ title = labels.faq, items }: FAQProps) {
+  const groupName = useId();
   if (!items?.length) return null;
 
   return (
     <section className={styles.section}>
       <h2 className={styles.title}>{title}</h2>
-      <div className={styles.grid}>
+      <div>
         {items.map(({ question, answer }, idx) => (
-          <details key={idx} className={styles.card}>
-            <summary className={styles.summary}>{question}</summary>
+          <details key={idx} name={groupName} className={styles.item}>
+            <summary className={styles.summary}>
+              <span className={styles.indicator} aria-hidden="true" />
+              <span>{question}</span>
+            </summary>
             <div className={styles.answer}>
-              <Markdown nested>{answer}</Markdown>
+              <div className={styles.answerText}>
+                <Markdown nested>{answer}</Markdown>
+              </div>
             </div>
           </details>
         ))}
