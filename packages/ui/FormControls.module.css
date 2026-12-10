@@ -1,0 +1,123 @@
+.control {
+  width: var(--size-full);
+  border: var(--border-1) solid var(--color-control-border);
+  background: var(--color-control-background);
+  color: var(--text);
+  border-radius: var(--radius-12);
+  font: inherit;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease;
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: var(--zero) var(--zero) var(--zero) var(--size-3) var(--color-error-ring);
+}
+
+.control::placeholder {
+  color: var(--color-placeholder);
+}
+
+.control:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--zero) var(--zero) var(--zero) var(--size-3) var(--color-focus-ring);
+  background: var(--color-control-focus);
+}
+
+.input {
+  height: var(--size-46);
+  padding: var(--zero) var(--space-13);
+}
+
+.textarea {
+  min-height: var(--size-108);
+  padding: var(--space-10) var(--space-13);
+  resize: vertical;
+}
+
+.button {
+  height: var(--size-46);
+  border-radius: var(--radius-12);
+  border: var(--border-1) solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: var(--weight-700);
+  font-size: var(--text-15);
+  cursor: pointer;
+  transition: transform var(--duration-fast) ease, filter var(--duration-fast) ease;
+}
+
+.button:hover {
+  transform: translateY(var(--size-minus-1));
+  filter: brightness(var(--size-1-02));
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  transform: none;
+  opacity: var(--opacity-0-7);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.checkboxField {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-10);
+  font-size: var(--text-13);
+  line-height: var(--leading-1-5);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  margin-top: var(--space-3);
+  accent-color: var(--accent);
+}
+
+.checkboxLabel a {
+  color: var(--accent);
+}
+
+.checkboxLabel a:hover {
+  color: var(--accent-strong);
+}
+
+.fieldLabel {
+  display: block;
+  font-size: var(--text-14);
+  color: var(--text-muted);
+}
+
+.requiredMark {
+  color: var(--accent-strong);
+  margin-left: var(--space-4);
+}
+
+.fieldError {
+  margin: var(--zero);
+  font-size: var(--text-13);
+  color: var(--color-error);
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-16);
+  text-decoration: none;
+}
+
+.secondary {
+  color: var(--text);
+  background: var(--surface-soft);
+  border-color: var(--line);
+}

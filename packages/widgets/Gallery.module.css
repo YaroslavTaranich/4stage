@@ -1,0 +1,249 @@
+.section {
+  margin-top: var(--space-24);
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-section);
+  padding: var(--section-padding);
+  background: var(--surface);
+}
+
+.title {
+  margin-bottom: var(--space-12);
+  font-size: var(--section-title);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-12);
+}
+
+.imageButton {
+  appearance: none;
+  background: var(--color-transparent);
+  border: var(--zero);
+  padding: var(--zero);
+  cursor: zoom-in;
+}
+
+.imageCard {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-14);
+  overflow: hidden;
+  border: var(--border-1) solid var(--color-border-raised);
+  box-shadow: var(--zero) var(--size-8) var(--size-20) var(--color-photo-shadow);
+}
+
+.image {
+  object-fit: cover;
+  transform: scale(var(--size-1-01));
+  transition: transform var(--duration-gallery-hover) ease;
+}
+
+.imageButton:hover .image {
+  transform: scale(var(--size-1-06));
+}
+
+.overlay {
+  position: absolute;
+  inset: var(--zero);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: var(--space-10);
+  background: linear-gradient(to top, var(--color-photo-caption-bottom), var(--color-photo-caption-top));
+  opacity: var(--zero);
+  transition: opacity var(--duration-normal) ease;
+}
+
+.imageButton:hover .overlay,
+.imageButton:focus-visible .overlay {
+  opacity: var(--opacity-1);
+}
+
+.overlayText {
+  font-size: var(--text-12);
+  font-weight: var(--weight-700);
+  letter-spacing: var(--tracking-0-03);
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-radius: var(--radius-999);
+  padding: var(--space-5) var(--space-9);
+}
+
+.placeholderCard {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-12);
+  background: var(--color-gallery-placeholder);
+  border: var(--border-1) solid var(--color-gallery-placeholder-border);
+}
+
+.lightbox {
+  position: fixed;
+  inset: var(--zero);
+  z-index: var(--layer-110);
+  background: var(--color-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-24);
+}
+
+.lightboxInner {
+  position: relative;
+  width: min(var(--size-1200), var(--size-92-vw));
+  height: min(var(--size-82-vh), var(--size-820));
+  border-radius: var(--radius-16);
+  overflow: hidden;
+  border: var(--border-1) solid var(--color-dialog-border);
+  box-shadow: var(--zero) var(--size-28) var(--size-70) var(--color-dialog-shadow);
+  touch-action: pan-y;
+}
+
+.lightboxSingle,
+.lightboxDragging {
+  transform: translateX(var(--gallery-offset));
+  transition: transform var(--duration-gallery-slide) var(--motion-ease-out);
+  position: relative;
+  width: var(--size-full);
+  height: var(--size-full);
+  will-change: transform;
+}
+
+.lightboxTrack {
+  display: flex;
+  width: var(--size-full);
+  height: var(--size-full);
+  will-change: transform;
+}
+
+.lightboxSlide {
+  flex: var(--zero) var(--zero) var(--size-full);
+  height: var(--size-full);
+}
+
+.lightboxFrame {
+  position: relative;
+  width: var(--size-full);
+  height: var(--size-full);
+}
+
+.lightboxImage {
+  width: var(--size-full);
+  height: var(--size-full);
+  object-fit: contain;
+  background: var(--color-media-background);
+  backface-visibility: hidden;
+  user-select: none;
+}
+
+.closeButton,
+.navButtonLeft,
+.navButtonRight {
+  position: fixed;
+  z-index: var(--layer-120);
+  border: var(--border-1) solid var(--color-gallery-control-border);
+  background: var(--color-gallery-control);
+  color: var(--color-gallery-control-text);
+  width: var(--size-42);
+  height: var(--size-42);
+  border-radius: var(--radius-999);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: var(--zero);
+}
+
+.navButtonLeft:disabled,
+.navButtonRight:disabled {
+  opacity: var(--opacity-0-2);
+  cursor: default;
+}
+
+.emptySlide {
+  width: var(--size-full);
+  height: var(--size-full);
+  background: var(--color-media-background);
+}
+
+.closeButton {
+  top: var(--size-18);
+  right: var(--size-18);
+  font-size: var(--text-26);
+}
+
+.navButtonLeft,
+.navButtonRight {
+  top: var(--size-50--percent);
+  transform: translateY(var(--size-minus-50--percent));
+  font-size: var(--text-32);
+  line-height: var(--leading-0-8);
+}
+
+.navButtonLeft {
+  left: var(--size-18);
+}
+
+.navButtonRight {
+  right: var(--size-18);
+}
+
+@media (--viewport-wide) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section {
+    border: var(--zero);
+    background: var(--color-transparent);
+    padding: var(--zero);
+    margin-top: var(--space-18);
+  }
+
+  .lightboxInner {
+    width: var(--size-100-vw);
+    height: var(--size-78-vh);
+    border: var(--zero);
+    border-radius: var(--zero);
+    box-shadow: none;
+  }
+}
+
+@media (--viewport-gallery) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .navButtonLeft {
+    left: var(--size-10);
+  }
+
+  .navButtonRight {
+    right: var(--size-10);
+  }
+
+  .closeButton {
+    top: var(--size-10);
+    right: var(--size-10);
+  }
+
+  .lightbox {
+    padding: var(--zero);
+  }
+
+  .lightboxInner {
+    height: var(--size-100-vh);
+  }
+
+  .closeButton,
+  .navButtonLeft,
+  .navButtonRight {
+    width: var(--size-38);
+    height: var(--size-38);
+    border-color: var(--color-gallery-control-border-mobile);
+    background: var(--color-gallery-control-mobile);
+  }
+}
+
+.lightboxDragging {
+  transition: none;
+}

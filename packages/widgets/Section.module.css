@@ -1,0 +1,11 @@
+.section {
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-section);
+  padding: var(--section-padding);
+  background: var(--surface);
+}
+
+.title {
+  margin-bottom: var(--space-10);
+  font-size: var(--section-title);
+}

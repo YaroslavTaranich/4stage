@@ -1,0 +1,30 @@
+.breadcrumbs {
+  margin-bottom: var(--space-16);
+  color: var(--text-muted);
+  font-size: var(--text-14);
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-10);
+  margin: var(--zero);
+  padding: var(--zero);
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: flex;
+  min-width: var(--zero);
+  gap: var(--space-10);
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs a {
+  color: var(--text);
+  text-underline-offset: var(--size-3);
+}
+
+.breadcrumbs a:hover {
+  color: var(--accent-strong);
+}
