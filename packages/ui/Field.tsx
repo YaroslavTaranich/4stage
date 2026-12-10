@@ -8,6 +8,7 @@ type FieldProps = {
   label: string;
   required?: boolean;
   error?: string;
+  errorId?: string;
   children: ReactNode;
 };
 
@@ -15,6 +16,7 @@ export default function Field({
   label,
   required = false,
   error,
+  errorId,
   children,
 }: FieldProps) {
   return (
@@ -27,7 +29,7 @@ export default function Field({
         {children}
       </label>
       {error ? (
-        <p role="alert" className={styles.fieldError}>
+        <p id={errorId} role="alert" className={styles.fieldError}>
           {error}
         </p>
       ) : null}

@@ -1,11 +1,11 @@
 .markdown {
-  color: var(--text-muted);
+  min-width: var(--zero);
+  color: var(--text);
   overflow-wrap: anywhere;
-  overflow-x: auto;
 }
 
-.markdown :is(h1, h2, h3, h4, h5, h6) {
-  color: var(--text);
+.markdown p {
+  color: inherit;
 }
 
 .markdown > * {
@@ -18,7 +18,7 @@
 }
 
 .markdown > * + * {
-  margin-block-start: var(--space-10);
+  margin-block-start: var(--space-12);
 }
 
 .markdown ul,
@@ -28,5 +28,37 @@
 }
 
 .markdown > * + :is(ul, ol) {
+  margin-block-start: var(--space-8);
+}
+
+.markdown li + li {
   margin-block-start: var(--space-4);
+}
+
+.markdown li::marker {
+  color: var(--text-muted);
+}
+
+.tableScroll {
+  max-width: var(--size-full);
+  overflow-x: auto;
+}
+
+.tableScroll table {
+  width: var(--size-full);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+
+.tableScroll :is(th, td) {
+  padding: var(--space-8) var(--space-12);
+  border-bottom: var(--border-1) solid var(--line);
+  vertical-align: top;
+}
+
+.tableScroll th {
+  background: var(--surface-soft);
+  font-weight: var(--weight-600);
+  text-align: start;
 }

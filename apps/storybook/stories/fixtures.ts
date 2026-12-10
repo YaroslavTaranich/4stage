@@ -1,6 +1,7 @@
 import logo from "../../web/public/logo_new.png?url";
 
 export const pageStoryLinks = {
+  home: `./?path=/story/${encodeURIComponent("страницы-лейаут--home")}`,
   policy: `./?path=/story/${encodeURIComponent("страницы-лейаут--policy")}`,
 };
 
@@ -8,8 +9,21 @@ const logoUrl = logo;
 const firstImage = { url: logoUrl, alt: "Логотип 4stage", title: "Логотип 4stage" };
 
 export const images = [
-  firstImage,
-  { ...firstImage, title: "Обложка комплекта", alt: "Обложка комплекта 4stage" },
+  {
+    url: new URL("./assets/gallery/mixing-console.webp", import.meta.url).href,
+    alt: "Цифровой микшерный пульт и кейсы с оборудованием перед сценой",
+    title: "Звук · Пульт звукорежиссёра",
+  },
+  {
+    url: new URL("./assets/gallery/stage-lighting.webp", import.meta.url).href,
+    alt: "Янтарные и фиолетовые лучи прожекторов на алюминиевой ферме",
+    title: "Свет · Сценические прожекторы",
+  },
+  {
+    url: new URL("./assets/gallery/outdoor-stage.webp", import.meta.url).href,
+    alt: "Уличная сцена с навесом, акустикой и барабанной установкой на закате",
+    title: "Сцена · Площадка под открытым небом",
+  },
 ];
 
 export const hero = {
@@ -22,7 +36,13 @@ export const hero = {
   ],
 };
 
-export const composition = "### Состав комплекта\n\n- Радиомикрофоны × 2\n- Активные колонки × 2\n- Микшерный пульт\n\n[Перейти к форме](#request)\n\n| Позиция | Количество |\n| --- | --- |\n| Радиомикрофон | 2 |";
+export const composition = `Комплект для выступления и фоновой музыки. Перед мероприятием мы смонтируем и настроим оборудование на площадке.
+
+- Радиомикрофоны × 2
+- Активные колонки × 2
+- Микшерный пульт
+
+[Перейти к форме заявки](#request)`;
 
 export const services = {
   title: "Оборудование и услуги",
@@ -57,7 +77,7 @@ export const header = {
   logoAlt: "4stage",
   logoWidth: 152,
   logoHeight: 38,
-  menuItems: [{ label: "Главная", href: "/" }, { label: "Оборудование", href: "#equipment" }],
+  menuItems: [{ label: "Главная", href: "/" }, { label: "Состав комплекта", href: "#equipment" }],
   phoneText: "+7 (000) 000-00-00",
   phoneHref: "tel:+70000000000",
 };

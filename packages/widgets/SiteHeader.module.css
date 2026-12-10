@@ -10,12 +10,13 @@
 .inner {
   padding-block: var(--space-12);
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(var(--zero), var(--site-logo-width)) minmax(var(--zero), 1fr) auto;
   align-items: center;
   gap: var(--space-16);
 }
 
 .brandLink {
+  min-width: var(--zero);
   text-decoration: none;
 }
 
@@ -31,67 +32,152 @@
 
 .logoImage {
   max-width: var(--size-full);
+  max-height: var(--size-42);
   width: auto;
   height: auto;
   display: block;
 }
 
-.nav {
+.menuToggle {
+  display: none;
+}
+
+.navList {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-4);
+  margin: var(--zero);
+  padding: var(--zero);
+  list-style: none;
+}
+
+.navList li {
+  min-width: var(--zero);
+  max-width: var(--size-full);
 }
 
 .navLink {
-  text-decoration: none;
-  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  min-height: var(--size-44);
   font-size: var(--text-14);
   padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-999);
-  transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.navLink[aria-current="page"] {
+  font-weight: var(--weight-700);
 }
 
 .navLink:hover {
-  background: var(--color-nav-hover);
-  color: var(--text);
+  color: var(--accent-strong);
 }
 
 .phoneSlot {
-  text-decoration: none;
-  color: var(--text);
-  font-weight: var(--weight-700);
+  display: flex;
+  align-items: center;
+  min-height: var(--size-44);
+  max-inline-size: var(--site-phone-width);
+  font-weight: var(--weight-600);
   font-size: var(--text-15);
-  border: var(--border-1) dashed var(--color-accent-border);
-  border-radius: var(--radius-12);
-  padding: var(--space-9) var(--space-12);
-  background: var(--color-accent-surface);
-  color: var(--accent-strong);
+  padding: var(--space-8) var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 @media (--viewport-wide) {
   .inner {
-    grid-template-columns: 1fr auto;
-    grid-template-areas: "logo phone"
-      "nav nav";
-    row-gap: var(--space-10);
+    grid-template-columns: minmax(var(--zero), 1fr) auto auto;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
   }
 
-  .brandLink {
-    grid-area: logo;
+  .menuToggle {
+    display: grid;
+    place-items: center;
+    width: var(--size-44);
+    height: var(--size-44);
+    padding: var(--zero);
+    border: none;
+    border-radius: var(--radius-control);
+    background: var(--color-transparent);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .menuIcon {
+    display: grid;
+    align-content: space-between;
+    width: var(--space-20);
+    height: var(--space-14);
+  }
+
+  .menuIcon::before,
+  .menuIcon::after,
+  .menuIcon > span {
+    content: "";
+    height: var(--border-focus);
+    border-radius: var(--radius-pill);
+    background: currentColor;
+    transition: transform var(--duration-fast) var(--motion-ease-out), opacity var(--duration-fast) ease;
+  }
+
+  .menuToggle[aria-expanded="true"] .menuIcon::before {
+    transform: translateY(var(--space-6)) rotate(var(--angle-chevron-down));
+  }
+
+  .menuToggle[aria-expanded="true"] .menuIcon::after {
+    transform: translateY(var(--header-menu-icon-offset-up)) rotate(var(--angle-chevron-right));
+  }
+
+  .menuToggle[aria-expanded="true"] .menuIcon > span {
+    opacity: var(--percent-zero);
   }
 
   .nav {
-    grid-area: nav;
-    justify-content: flex-start;
-    min-width: var(--zero);
-    overflow-x: auto;
-    padding-bottom: var(--space-2);
+    position: absolute;
+    inset-inline: var(--zero);
+    inset-block-start: var(--size-full);
+    max-block-size: calc(var(--size-100-vh) - var(--site-header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-8) var(--page-gutter);
+    border-bottom: var(--border-1) solid var(--line);
+    background: var(--surface);
+    opacity: var(--percent-zero);
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(var(--header-menu-offset));
+    transition:
+      opacity var(--duration-normal) var(--motion-ease-out),
+      transform var(--duration-normal) var(--motion-ease-out),
+      visibility var(--zero-time) var(--duration-normal);
+  }
+
+  .nav[data-open="true"] {
+    opacity: var(--opacity-1);
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: var(--zero-time);
+  }
+
+  .navList {
+    display: grid;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .navLink {
+    padding-inline: var(--space-4);
   }
 
   .phoneSlot {
-    grid-area: phone;
+    grid-column: -2;
     justify-self: end;
+    max-inline-size: var(--site-phone-mobile-width);
     font-size: var(--text-13);
   }
 }

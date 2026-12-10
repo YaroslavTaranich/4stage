@@ -10,18 +10,21 @@
   font-size: var(--section-title);
 }
 
-.container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-10);
+.list {
+  display: grid;
+  gap: var(--space-8);
+  margin: var(--zero);
+  padding-inline-start: var(--space-20);
+}
+
+.list li {
+  min-width: var(--zero);
+}
+
+.list li::marker {
+  color: var(--text-muted);
 }
 
 .link {
-  text-decoration: none;
-  border: var(--border-1) solid var(--color-link-border);
-  border-radius: var(--radius-999);
-  padding: var(--space-8) var(--space-13);
-  background: var(--surface-soft);
-  color: var(--text);
-  font-weight: var(--weight-600);
+  overflow-wrap: anywhere;
 }

@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, TouchEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { PointerEvent, UIEvent } from "react";
 import Image from "next/image";
 import {
-  clearAllBodyScrollLocks,
   disableBodyScroll,
   enableBodyScroll,
 } from "body-scroll-lock";
@@ -25,22 +24,25 @@ type GalleryClientProps = {
 
 export default function GalleryClient({ title, images, unoptimized }: GalleryClientProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-  const [touchStartY, setTouchStartY] = useState<number | null>(null);
-  const [dragOffsetX, setDragOffsetX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [settleOffsetX, setSettleOffsetX] = useState(0);
-  const [, setIsSettling] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
-  const lightboxInnerRef = useRef<HTMLDivElement | null>(null);
-  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const initialIndex = useRef(0);
+  const mouseDrag = useRef<{ pointerId: number; x: number; left: number } | null>(null);
 
   const hasImages = images.length > 0;
-  const hasActive = activeIndex !== null;
-  const canGoPrev = hasActive && activeIndex > 0;
-  const canGoNext = hasActive && activeIndex < images.length - 1;
+  const hasActive = activeIndex !== null && hasImages;
+  const currentIndex = Math.min(activeIndex ?? 0, images.length - 1);
+  const canGoPrev = currentIndex > 0;
+  const canGoNext = currentIndex < images.length - 1;
+
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (hasActive && element) {
+      element.scrollTo({ left: initialIndex.current * element.clientWidth, behavior: "instant" });
+    }
+  }, [hasActive]);
 
   useEffect(() => {
     if (!hasActive) return undefined;
@@ -50,139 +52,95 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
   }, [hasActive]);
 
   useEffect(() => {
-    if (activeIndex === null) return;
+    if (!hasActive) return undefined;
 
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setActiveIndex(null);
-      } else if (e.key === "Tab") {
-        const controls = dialog.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
-        const first = controls?.[0];
-        const last = controls?.[controls.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last?.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      switch (event.key) {
+        case "Escape":
+          setActiveIndex(null);
+          break;
+        case "Tab": {
+          const controls = Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [])
+            .filter((button) => button.getClientRects().length > 0);
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+          break;
         }
-      } else if (e.key === "ArrowRight" && canGoNext) {
-        goNext();
-      } else if (e.key === "ArrowLeft" && canGoPrev) {
-        goPrev();
+        case "ArrowRight":
+        case "ArrowLeft":
+          event.preventDefault();
+          if (event.key === "ArrowRight" && canGoNext) goToPhoto(currentIndex + 1);
+          if (event.key === "ArrowLeft" && canGoPrev) goToPhoto(currentIndex - 1);
+          break;
+        default:
+          break;
       }
     }
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [activeIndex, canGoNext, canGoPrev]);
+  }, [hasActive, currentIndex, canGoNext, canGoPrev]);
 
   useEffect(() => {
-    if (activeIndex === null) return;
-    const target = lightboxInnerRef.current;
-    if (!target) return;
-
-    disableBodyScroll(target, { reserveScrollBarGap: true });
-
-    return () => {
-      enableBodyScroll(target);
-    };
-  }, [activeIndex]);
-
-  useEffect(() => () => {
-    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    clearAllBodyScrollLocks();
-  }, []);
-
-  function animateSettle(fromX: number) {
-    if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-    setIsSettling(true);
-    setSettleOffsetX(fromX);
-
-    requestAnimationFrame(() => {
-      setSettleOffsetX(0);
+    const element = track.current;
+    if (!hasActive || !element) return undefined;
+    disableBodyScroll(element, {
+      reserveScrollBarGap: true,
+      allowTouchMove: (target) => element.contains(target),
     });
+    return () => {
+      mouseDrag.current = null;
+      enableBodyScroll(element);
+    };
+  }, [hasActive]);
 
-    // Fallback: ensure controls recover even if transitionend does not fire.
-    settleTimerRef.current = setTimeout(() => {
-      setIsSettling(false);
-    }, 320);
+  function goToPhoto(index: number) {
+    const element = track.current;
+    if (element) element.scrollTo({ left: index * element.clientWidth });
   }
 
-  function goNext() {
-    if (!canGoNext) return;
-    setActiveIndex((prev) => (prev === null ? prev : prev + 1));
-    animateSettle(52);
+  function syncPhoto(event: UIEvent<HTMLDivElement>) {
+    const { scrollLeft, clientWidth } = event.currentTarget;
+    if (!clientWidth) return;
+    const index = Math.max(0, Math.min(images.length - 1, Math.round(scrollLeft / clientWidth)));
+    setActiveIndex((previous) => previous === null ? null : index);
   }
 
-  function goPrev() {
-    if (!canGoPrev) return;
-    setActiveIndex((prev) => (prev === null ? prev : prev - 1));
-    animateSettle(-52);
+  function startMouseDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0 || images.length < 2) return;
+    const element = event.currentTarget;
+    mouseDrag.current = { pointerId: event.pointerId, x: event.clientX, left: element.scrollLeft };
+    element.dataset.dragging = "true";
+    element.setPointerCapture(event.pointerId);
   }
 
-  function onTouchStart(e: TouchEvent<HTMLDivElement>) {
-    if (images.length <= 1) return;
-
-    const touch = e.changedTouches[0];
-    setTouchStartX(touch.clientX);
-    setTouchStartY(touch.clientY);
-    setIsDragging(true);
-    setDragOffsetX(0);
-  }
-
-  function onTouchMove(e: TouchEvent<HTMLDivElement>) {
-    if (!isDragging || touchStartX === null || touchStartY === null) return;
-
-    const touch = e.changedTouches[0];
-    const deltaX = touch.clientX - touchStartX;
-    const deltaY = touch.clientY - touchStartY;
-
-    if (Math.abs(deltaX) <= Math.abs(deltaY)) return;
-
-    const draggingToPrev = deltaX > 0;
-    const draggingToNext = deltaX < 0;
-    const edgeBlocked = (!canGoPrev && draggingToPrev) || (!canGoNext && draggingToNext);
-
-    setDragOffsetX(edgeBlocked ? deltaX * 0.28 : deltaX);
-  }
-
-  function onTouchEnd(e: TouchEvent<HTMLDivElement>) {
-    if (touchStartX === null || touchStartY === null) return;
-
-    const touch = e.changedTouches[0];
-    const deltaX = touch.clientX - touchStartX;
-    const deltaY = touch.clientY - touchStartY;
-    const absX = Math.abs(deltaX);
-    const absY = Math.abs(deltaY);
-
-    const width = lightboxInnerRef.current?.clientWidth ?? 0;
-    const threshold = Math.max(56, width * 0.18);
-
-    if (width > 0 && absX > threshold && absX > absY * 1.2) {
-      const direction: -1 | 1 = deltaX < 0 ? 1 : -1;
-      const allowed = (direction === 1 && canGoNext) || (direction === -1 && canGoPrev);
-
-      if (allowed) {
-        setActiveIndex((prev) => {
-          if (prev === null) return prev;
-          return direction === 1 ? prev + 1 : prev - 1;
-        });
-        animateSettle(direction === 1 ? 58 : -58);
-      } else {
-        animateSettle(deltaX * 0.18);
-      }
-    } else {
-      animateSettle(dragOffsetX);
+  function moveMouseDrag(event: PointerEvent<HTMLDivElement>) {
+    const drag = mouseDrag.current;
+    if (drag?.pointerId === event.pointerId) {
+      event.currentTarget.scrollLeft = drag.left + drag.x - event.clientX;
     }
-
-    setIsDragging(false);
-    setDragOffsetX(0);
-    setTouchStartX(null);
-    setTouchStartY(null);
   }
 
-  const currentOffsetX = isDragging ? dragOffsetX : settleOffsetX;
+  function finishMouseDrag(event: PointerEvent<HTMLDivElement>) {
+    const drag = mouseDrag.current;
+    if (drag?.pointerId !== event.pointerId) return;
+    mouseDrag.current = null;
+
+    const element = event.currentTarget;
+    const width = element.clientWidth;
+    const delta = element.scrollLeft - drag.left;
+    let index = Math.round(drag.left / width);
+    if (event.type === "pointerup" && Math.abs(delta) >= width * 0.18) index += Math.sign(delta);
+    delete element.dataset.dragging;
+    goToPhoto(Math.max(0, Math.min(images.length - 1, index)));
+  }
 
   return (
     <section className={styles.section}>
@@ -196,6 +154,7 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
               className={styles.imageButton}
               onClick={(event) => {
                 opener.current = event.currentTarget;
+                initialIndex.current = idx;
                 setActiveIndex(idx);
               }}
               aria-label={`Открыть фото ${idx + 1}`}
@@ -222,7 +181,7 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
         )}
       </div>
 
-      {activeIndex !== null ? (
+      {hasActive ? (
         <div
           className={styles.lightbox}
           ref={dialog}
@@ -235,7 +194,10 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
             type="button"
             className={styles.closeButton}
             ref={closeButton}
-            onClick={() => setActiveIndex(null)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setActiveIndex(null);
+            }}
             aria-label="Закрыть"
           >
             ×
@@ -250,7 +212,7 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
                 disabled={!canGoPrev}
                 onClick={(e) => {
                   e.stopPropagation();
-                  goPrev();
+                  goToPhoto(currentIndex - 1);
                 }}
               >
                 ‹
@@ -262,7 +224,7 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
                 disabled={!canGoNext}
                 onClick={(e) => {
                   e.stopPropagation();
-                  goNext();
+                  goToPhoto(currentIndex + 1);
                 }}
               >
                 ›
@@ -271,30 +233,43 @@ export default function GalleryClient({ title, images, unoptimized }: GalleryCli
           ) : null}
 
           <div
-            className={styles.lightboxInner}
-            ref={lightboxInnerRef}
-            onClick={(e) => e.stopPropagation()}
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-            onTouchEnd={onTouchEnd}
+            className={styles.lightboxTrack}
+            ref={track}
+            onClick={(event) => event.stopPropagation()}
+            onScroll={syncPhoto}
+            onPointerDown={startMouseDrag}
+            onPointerMove={moveMouseDrag}
+            onPointerUp={finishMouseDrag}
+            onPointerCancel={finishMouseDrag}
+            onLostPointerCapture={finishMouseDrag}
           >
-            <div
-              className={isDragging ? styles.lightboxDragging : styles.lightboxSingle}
-              style={{ "--gallery-offset": `${currentOffsetX}px` } as CSSProperties}
-              onTransitionEnd={() => {
-                if (settleTimerRef.current) clearTimeout(settleTimerRef.current);
-                setIsSettling(false);
-              }}
-            >
-              <img
-                src={images[activeIndex].url}
-                alt={images[activeIndex].alt ?? images[activeIndex].title ?? "Галерея"}
-                title={images[activeIndex].title}
-                className={styles.lightboxImage}
-                draggable={false}
-              />
-            </div>
+            {images.map((image, index) => (
+              <div key={`${image.url}-${index}`} className={styles.lightboxSlide} aria-hidden={index !== currentIndex}>
+                <img
+                  src={image.url}
+                  alt={image.alt ?? image.title ?? "Галерея"}
+                  title={image.title}
+                  className={styles.lightboxImage}
+                  loading={index === currentIndex ? "eager" : "lazy"}
+                  draggable={false}
+                />
+              </div>
+            ))}
           </div>
+
+          {images.length > 1 ? (
+            <div className={styles.pagination} role="status">
+              <span className={styles.visuallyHidden}>{`Фото ${currentIndex + 1} из ${images.length}`}</span>
+              {images.map((image, index) => (
+                <span
+                  key={`${image.url}-${index}`}
+                  aria-hidden="true"
+                  className={styles.dot}
+                  data-current={index === currentIndex}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </section>

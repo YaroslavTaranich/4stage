@@ -3,7 +3,7 @@ import { expect, within } from "storybook/test";
 import CTAForm from "@4stage/widgets/CTAForm";
 
 import { pageStoryLinks, rejectDemoLead, submitDemoLead } from "./fixtures";
-import { fillAndSubmit } from "./lead-interactions";
+import { fillAndSubmit, showRequiredErrors } from "./lead-interactions";
 
 export default {
   title: "Блоки/Подробная форма (CTA)",
@@ -12,6 +12,7 @@ export default {
 } satisfies Meta<typeof CTAForm>;
 
 export const Default: StoryObj<typeof CTAForm> = {
+  args: { title: "Расскажите о вашем мероприятии" },
   async play({ canvasElement }) {
     const link = within(canvasElement).getByRole<HTMLAnchorElement>("link", {
       name: "политикой конфиденциальности",
@@ -37,9 +38,20 @@ export const Rejected: StoryObj<typeof CTAForm> = {
 };
 
 export const ValidationError: StoryObj<typeof CTAForm> = {
+  name: "Ошибки обязательных полей",
   async play({ canvasElement }) {
-    const canvas = await fillAndSubmit(canvasElement, true, "не телефон");
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("Введите телефон");
+    await showRequiredErrors(canvasElement, true);
+  },
+};
+
+export const IncompletePhone: StoryObj<typeof CTAForm> = {
+  name: "Неполный номер",
+  async play({ canvasElement }) {
+    const canvas = await fillAndSubmit(canvasElement, true, "8999123");
+    const phone = canvas.getByRole("textbox", { name: /Телефон/ });
+    await expect(phone).toHaveValue("+7 (999) 123");
+    await expect(phone).toHaveAccessibleDescription("Введите номер полностью");
+    await expect(phone).toHaveFocus();
   },
 };
 

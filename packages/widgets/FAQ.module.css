@@ -10,23 +10,78 @@
   font-size: var(--section-title);
 }
 
-.grid {
-  display: grid;
-  gap: var(--space-12);
-}
-
-.card {
-  border: var(--border-1) solid var(--color-border-raised);
-  border-radius: var(--radius-12);
-  padding: var(--space-12) var(--space-14);
-  background: var(--surface-soft);
-}
-
 .summary {
+  display: grid;
+  grid-template-columns: var(--faq-indicator-width) minmax(var(--zero), 1fr);
+  gap: var(--faq-question-gap);
+  padding-block: var(--space-12);
+  list-style: none;
+  overflow-wrap: anywhere;
   cursor: pointer;
   font-weight: var(--weight-600);
 }
 
-.answer {
-  margin-top: var(--space-10);
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.indicator {
+  display: grid;
+  align-self: start;
+  justify-items: center;
+  margin-top: var(--space-8);
+  color: var(--text-muted);
+}
+
+.indicator::before {
+  content: "";
+  width: var(--space-8);
+  height: var(--space-8);
+  border-right: var(--border-1) solid currentColor;
+  border-bottom: var(--border-1) solid currentColor;
+  transform: rotate(var(--angle-chevron-right));
+}
+
+.item[open] .indicator::before {
+  transform: rotate(var(--angle-chevron-down));
+}
+
+.answerText {
+  padding-inline-start: calc(var(--faq-indicator-width) + var(--faq-question-gap));
+  padding-block-end: var(--space-16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indicator::before {
+    transition: transform var(--duration-fast) var(--motion-ease-out);
+  }
+
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    .item::details-content {
+      display: grid;
+      grid-template-rows: var(--faq-answer-collapsed);
+      transition:
+        grid-template-rows var(--duration-faq-expand) var(--motion-ease-out),
+        content-visibility var(--duration-faq-expand) allow-discrete;
+    }
+
+    .item[open]::details-content {
+      grid-template-rows: var(--faq-answer-expanded);
+    }
+
+    .answer {
+      min-block-size: var(--zero);
+      overflow: clip;
+    }
+
+    .answerText {
+      opacity: var(--percent-zero);
+      transition: opacity var(--duration-faq-text) ease;
+    }
+
+    .item[open] .answerText {
+      opacity: var(--opacity-1);
+      transition-delay: var(--duration-faq-expand);
+    }
+  }
 }

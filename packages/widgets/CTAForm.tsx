@@ -1,13 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
-import type { FormEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 
 import Button from "@4stage/ui/Button";
 import ConsentCheckbox from "@4stage/ui/ConsentCheckbox";
 import Field from "@4stage/ui/Field";
 import Input from "@4stage/ui/Input";
 import Textarea from "@4stage/ui/Textarea";
+import { formatLeadPhone, parseLeadPhone } from "@4stage/ui/phone";
 
 import labels from "./labels.json";
 import styles from "./CTAForm.module.css";
@@ -23,6 +24,8 @@ type CTAFormProps = {
   privacyPolicyHref?: string;
 };
 
+type FieldErrors = Partial<Record<"name" | "phone" | "message" | "date" | "consent", string>>;
+
 export default function CTAForm({
   page,
   intent,
@@ -33,7 +36,8 @@ export default function CTAForm({
   submitLead = fetch,
   privacyPolicyHref,
 }: CTAFormProps) {
-  const consentId = useId();
+  const formId = useId();
+  const pendingFocus = useRef<HTMLFormElement | null>(null);
   const heading = title ?? (expanded ? labels.leadForm : labels.shortCta);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -46,38 +50,79 @@ export default function CTAForm({
     "idle"
   );
   const [formError, setFormError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<{
-    name?: string;
-    phone?: string;
-    message?: string;
-    consent?: string;
-  }>({});
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  useLayoutEffect(() => {
+    pendingFocus.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    pendingFocus.current = null;
+  }, [fieldErrors]);
+
+  function errorId(field: keyof FieldErrors) {
+    return `${formId}-${field}-error`;
+  }
+
+  function errorAttributes(field: keyof FieldErrors) {
+    return {
+      "aria-invalid": !!fieldErrors[field],
+      "aria-describedby": fieldErrors[field] ? errorId(field) : undefined,
+    };
+  }
+
+  function clearFieldError(field: keyof FieldErrors) {
+    setFieldErrors((previous) => previous[field] ? { ...previous, [field]: undefined } : previous);
+  }
+
+  function onPhoneChange(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const raw = input.value;
+    const formatted = formatLeadPhone(raw);
+    if (formatted !== raw) {
+      const caret = input.selectionStart ?? raw.length;
+      const addedDigits = formatted.replace(/\D/g, "").length - raw.replace(/\D/g, "").length;
+      let digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
+      if (caret > 0) digitsBeforeCaret += addedDigits;
+
+      // Keep the caret next to the edited digit as the mask inserts separators.
+      let position = raw.startsWith("+") && caret > 0 ? 1 : 0;
+      while (digitsBeforeCaret > 0 && position < formatted.length) {
+        if (/\d/.test(formatted[position])) digitsBeforeCaret--;
+        position++;
+      }
+      if (formatted === phone && (event.nativeEvent as InputEvent).inputType === "deleteContentForward") {
+        while (position < formatted.length && /\D/.test(formatted[position])) position++;
+      }
+      input.value = formatted;
+      input.setSelectionRange(position, position);
+    }
+
+    setPhone(formatted);
+    if (fieldErrors.phone && parseLeadPhone(formatted).phone) clearFieldError("phone");
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "submitting") return;
     setFormError(null);
-    setFieldErrors({});
 
-    const normalizedPhone = phone.replace(/[^\d+]/g, "");
-    const nextFieldErrors: {
-      name?: string;
-      phone?: string;
-      message?: string;
-      consent?: string;
-    } = {};
+    const parsedPhone = parseLeadPhone(phone);
+    const nextFieldErrors: FieldErrors = {};
 
     if (!name.trim()) nextFieldErrors.name = "Введите имя";
-    if (!normalizedPhone.trim()) nextFieldErrors.phone = "Введите телефон";
+    if (parsedPhone.error) nextFieldErrors.phone = parsedPhone.error;
     if (expanded && !message.trim()) {
       nextFieldErrors.message = "Опишите мероприятие";
+    }
+    if (e.currentTarget.querySelector<HTMLInputElement>('input[name="date"]')?.validity.badInput) {
+      nextFieldErrors.date = "Введите корректную дату";
     }
     if (!consent) {
       nextFieldErrors.consent =
         "Необходимо дать согласие на обработку персональных данных";
     }
 
-    if (Object.keys(nextFieldErrors).length > 0) {
-      setFieldErrors(nextFieldErrors);
+    setFieldErrors(nextFieldErrors);
+    if (!parsedPhone.phone || Object.keys(nextFieldErrors).length > 0) {
+      pendingFocus.current = e.currentTarget;
       return;
     }
 
@@ -93,7 +138,7 @@ export default function CTAForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          phone: normalizedPhone,
+          phone: parsedPhone.phone,
           page,
           intent: intent ?? "estimate",
           message: message.trim() || undefined,
@@ -139,28 +184,32 @@ export default function CTAForm({
           Заявка отправлена. Мы свяжемся с вами.
         </p>
       ) : (
-        <form onSubmit={onSubmit}>
+        <form noValidate onSubmit={onSubmit}>
           <div className={styles.formGrid}>
-            <Field label="Имя" required error={fieldErrors.name}>
+            <Field label="Имя" required error={fieldErrors.name} errorId={errorId("name")}>
               <Input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (e.target.value.trim()) clearFieldError("name");
+                }}
                 placeholder="Например, Иван"
                 autoComplete="name"
                 required
-                aria-invalid={fieldErrors.name ? "true" : "false"}
+                {...errorAttributes("name")}
               />
             </Field>
 
-            <Field label="Телефон" required error={fieldErrors.phone}>
+            <Field label="Телефон" required error={fieldErrors.phone} errorId={errorId("phone")}>
               <Input
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+7 999 123-45-67"
+                onChange={onPhoneChange}
+                placeholder="+7 (999) 123-45-67"
                 autoComplete="tel"
                 inputMode="tel"
+                type="tel"
                 required
-                aria-invalid={fieldErrors.phone ? "true" : "false"}
+                {...errorAttributes("phone")}
               />
             </Field>
 
@@ -170,14 +219,18 @@ export default function CTAForm({
                   label="Описание мероприятия"
                   required
                   error={fieldErrors.message}
+                  errorId={errorId("message")}
                 >
                   <Textarea
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Дата, формат, количество гостей, тайминг, задачи по звуку/свету"
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (e.target.value.trim()) clearFieldError("message");
+                    }}
+                    placeholder="Расскажите о формате мероприятия, количестве гостей и том, что потребуется на площадке."
                     required
                     rows={5}
-                    aria-invalid={fieldErrors.message ? "true" : "false"}
+                    {...errorAttributes("message")}
                   />
                 </Field>
 
@@ -185,24 +238,29 @@ export default function CTAForm({
                   <Textarea
                     value={equipment}
                     onChange={(e) => setEquipment(e.target.value)}
-                    placeholder="Например: 2 беспроводных микрофона, сабвуфер, 6 LED-приборов"
+                    placeholder="Пришлите ссылку на техническое задание или райдер артиста либо перечислите нужное оборудование."
                     rows={3}
                   />
                 </Field>
 
                 <div className={styles.rowTwo}>
-                  <Field label="Дата мероприятия">
+                  <Field label="Дата мероприятия" error={fieldErrors.date} errorId={errorId("date")}>
                     <Input
                       value={date}
-                      onChange={(e) => setDate(e.target.value)}
+                      onChange={(e) => {
+                        setDate(e.target.value);
+                        if (!e.target.validity.badInput) clearFieldError("date");
+                      }}
+                      name="date"
                       type="date"
+                      {...errorAttributes("date")}
                     />
                   </Field>
                   <Field label="Площадка">
                     <Input
                       value={venue}
                       onChange={(e) => setVenue(e.target.value)}
-                      placeholder="Название площадки или ссылка"
+                      placeholder="Адрес площадки или ссылка на неё"
                     />
                   </Field>
                 </div>
@@ -217,9 +275,12 @@ export default function CTAForm({
 
             <ConsentCheckbox
               privacyPolicyHref={privacyPolicyHref}
-              id={consentId}
+              id={`${formId}-consent`}
               checked={consent}
-              onChange={setConsent}
+              onChange={(checked) => {
+                setConsent(checked);
+                if (checked) clearFieldError("consent");
+              }}
               error={fieldErrors.consent}
             />
 

@@ -1,4 +1,4 @@
-import ActionLink from "@4stage/ui/ActionLink";
+import Button from "@4stage/ui/Button";
 
 import styles from "./Blocks.module.css";
 
@@ -19,13 +19,13 @@ export default function Hero({ block, primary }: { block: HeroBlock; primary: bo
       {block.actions.length > 0 && (
         <div className={styles.heroActions}>
           {block.actions.map((action) => (
-            <ActionLink
+            <Button
               key={`${action.href}-${action.title}`}
               href={action.href}
               variant={action.primary ? "primary" : "secondary"}
             >
               {action.title}
-            </ActionLink>
+            </Button>
           ))}
         </div>
       )}

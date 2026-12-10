@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import CTAForm from "@4stage/widgets/CTAForm";
 
 import { pageStoryLinks, rejectDemoLead, submitDemoLead } from "./fixtures";
-import { fillAndSubmit } from "./lead-interactions";
+import { fillAndSubmit, showRequiredErrors } from "./lead-interactions";
 
 export default {
   title: "Блоки/Короткая форма (Short CTA)",
@@ -37,9 +37,37 @@ export const Rejected: StoryObj<typeof CTAForm> = {
 };
 
 export const ValidationError: StoryObj<typeof CTAForm> = {
+  name: "Ошибки обязательных полей",
   async play({ canvasElement }) {
-    const canvas = await fillAndSubmit(canvasElement, false, "не телефон");
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("Введите телефон");
+    await showRequiredErrors(canvasElement, false);
+  },
+};
+
+export const IncompletePhone: StoryObj<typeof CTAForm> = {
+  name: "Неполный номер",
+  async play({ canvasElement }) {
+    const canvas = await fillAndSubmit(canvasElement, false, "8999123");
+    const phone = canvas.getByRole("textbox", { name: /Телефон/ });
+    await expect(phone).toHaveValue("+7 (999) 123");
+    await expect(phone).toHaveAccessibleDescription("Введите номер полностью");
+    await expect(phone).toHaveFocus();
+  },
+};
+
+export const PhoneEditing: StoryObj<typeof CTAForm> = {
+  name: "Вставка и правка телефона",
+  async play({ canvasElement }) {
+    const phone = within(canvasElement).getByRole<HTMLInputElement>("textbox", { name: /Телефон/ });
+
+    await userEvent.click(phone);
+    await userEvent.paste("8 (999) 123-45-67");
+    await expect(phone).toHaveValue("+7 (999) 123-45-67");
+
+    phone.setSelectionRange(10, 11);
+    await userEvent.keyboard("{Backspace}");
+    await expect(phone).toHaveValue("+7 (999) 134-56-7");
+    await userEvent.keyboard("8");
+    await expect(phone).toHaveValue("+7 (999) 183-45-67");
   },
 };
 
