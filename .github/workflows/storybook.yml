@@ -19,10 +19,23 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
-      - run: node --test scripts/check-inline-styles.test.cjs
-      - run: yarn check:design
-      - run: yarn workspace @4stage/storybook typecheck
-      - run: yarn build:storybook
+      - name: ESLint
+        run: |
+          yarn lint:web
+          yarn lint:cms
+      - name: TypeScript
+        run: |
+          yarn workspace @4stage/web tsc --noEmit
+          yarn workspace @4stage/cms tsc --noEmit
+          yarn workspace @4stage/storybook typecheck
+      - name: Design system checks
+        run: |
+          node --test scripts/check-inline-styles.test.cjs
+          yarn check:design
+      - name: Payload integration tests
+        run: bash scripts/test-payload-ci.sh
+      - name: Build Storybook
+        run: yarn build:storybook
         env:
           STORYBOOK_DISABLE_TELEMETRY: "1"
       - uses: actions/upload-pages-artifact@v4
