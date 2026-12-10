@@ -1,8 +1,6 @@
 import "server-only";
 
-import {
-  getPublicPages, resolveFallbackPath, resolvePageLink, type PublicPage,
-} from "./public-pages";
+import { getPublicPages, resolvePageLink, type PublicPage } from "./public-pages";
 
 interface SiteHeaderMenuItem {
   label: string
@@ -26,12 +24,7 @@ const DEFAULT_SITE_HEADER: SiteHeaderConfig = {
   logoAlt: "4stage",
   logoWidth: 152,
   logoHeight: 38,
-  menuItems: [
-    { label: "Главная", href: "/" },
-    { label: "Звук", href: "/arenda-zvuka" },
-    { label: "Свет", href: "/arenda-sveta" },
-    { label: "Сцена", href: "/arenda-sceny" },
-  ],
+  menuItems: [],
   phoneText: "+7 (___) ___-__-__",
   phoneHref: "tel:+70000000000",
 };
@@ -69,21 +62,13 @@ function toAbsoluteUrl(url: string, baseUrl: string): string {
 }
 
 function mapMenuItems(raw: unknown, pages: PublicPage[]): SiteHeaderMenuItem[] {
-  if (!Array.isArray(raw) || !raw.length) {
-    return DEFAULT_SITE_HEADER.menuItems.flatMap((item) => {
-      const href = resolveFallbackPath(pages, item.href);
-      return href ? [{ ...item, href }] : [];
-    });
-  }
+  if (!Array.isArray(raw)) return [];
 
-  return raw
-    .map((item) => asObj(item))
-    .map((item): SiteHeaderMenuItem | null => {
-      const customLabel = asString(item?.label);
-      const page = resolvePageLink(pages, item?.page);
-      return page ? { label: customLabel ?? page.title, href: page.path } : null;
-    })
-    .filter((item): item is SiteHeaderMenuItem => item !== null);
+  return raw.flatMap((value) => {
+    const item = asObj(value);
+    const page = resolvePageLink(pages, item?.page);
+    return page ? [{ label: asString(item?.label) ?? page.title, href: page.path }] : [];
+  });
 }
 
 async function fetchSiteHeaderFromCMS(pages: PublicPage[]): Promise<SiteHeaderConfig> {
@@ -126,6 +111,6 @@ export async function getSiteHeaderConfig(): Promise<SiteHeaderConfig> {
   try {
     return await fetchSiteHeaderFromCMS(pages);
   } catch {
-    return { ...DEFAULT_SITE_HEADER, menuItems: mapMenuItems(undefined, pages) };
+    return DEFAULT_SITE_HEADER;
   }
 }

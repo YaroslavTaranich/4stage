@@ -114,12 +114,11 @@ export default function SiteHeader({ config }: { config: HeaderConfig }) {
                 })}
               </ul>
             </nav>
+            <a href={config.phoneHref} className={styles.phoneSlot}>
+              {config.phoneText}
+            </a>
           </>
         )}
-
-        <a href={config.phoneHref} className={styles.phoneSlot}>
-          {config.phoneText}
-        </a>
       </PageContainer>
     </header>
   );

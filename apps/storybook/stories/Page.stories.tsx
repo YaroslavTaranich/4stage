@@ -16,7 +16,7 @@ import styles from "@4stage/widgets/Blocks.module.css";
 import PrivacyPolicyPage from "../../web/app/privacy-policy/page";
 import { composition, faq, header, hero, images, links, pageStoryLinks, services, stats, submitDemoLead } from "./fixtures";
 
-function PageExample({ kind }: { kind: "home" | "bundle" | "policy" }) {
+function PageExample({ kind, emptyMenu = false }: { kind: "home" | "bundle" | "policy"; emptyMenu?: boolean }) {
   const menuItems = kind === "policy" ? [
     { label: "Главная", href: pageStoryLinks.home },
     { label: "Политика конфиденциальности", href: "#policy" },
@@ -28,7 +28,7 @@ function PageExample({ kind }: { kind: "home" | "bundle" | "policy" }) {
 
   return (
     <>
-      <SiteHeader config={{ ...header, menuItems }} />
+      <SiteHeader config={{ ...header, menuItems: emptyMenu ? [] : menuItems }} />
       <PageContainer className="siteContent">
         {kind === "policy" ? <div id="policy"><PrivacyPolicyPage /></div> : (
           <main>
@@ -59,6 +59,11 @@ export default {
 export const Home: StoryObj<typeof PageExample> = { args: { kind: "home" } };
 export const Bundle: StoryObj<typeof PageExample> = { args: { kind: "bundle" } };
 export const Policy: StoryObj<typeof PageExample> = { args: { kind: "policy" } };
+
+export const EmptyNavigation: StoryObj<typeof PageExample> = {
+  name: "Шапка без меню",
+  args: { kind: "home", emptyMenu: true },
+};
 
 export const WideNavigation: StoryObj<typeof PageExample> = {
   name: "Навигация · 1280 px",
