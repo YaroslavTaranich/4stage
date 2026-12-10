@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import SiteHeader from "components/SiteHeader";
-import "./globals.css";
+import PageContainer from "@4stage/ui/PageContainer";
+import "@4stage/ui/site.css";
 
 export const metadata: Metadata = {
   title: { default: "4stage", template: "%s | 4stage" },
@@ -19,7 +20,7 @@ export default function RootLayout({
     <html lang="ru">
       <body>
         <SiteHeader />
-        <div className="siteContent">{children}</div>
+        <PageContainer className="siteContent">{children}</PageContainer>
         {metrikaId ? (
           <>
             <Script
@@ -42,7 +43,7 @@ export default function RootLayout({
               <div>
                 <img
                   src={`https://mc.yandex.ru/watch/${metrikaId}`}
-                  style={{ position: "absolute", left: "-9999px" }}
+                  hidden
                   alt=""
                 />
               </div>

@@ -1,0 +1,97 @@
+.header {
+  position: sticky;
+  top: var(--zero);
+  z-index: var(--layer-50);
+  backdrop-filter: blur(var(--size-10));
+  border-bottom: var(--border-1) solid var(--line);
+  background: color-mix(in srgb, var(--surface) var(--size-88--percent), var(--color-black) var(--size-12--percent));
+}
+
+.inner {
+  padding-block: var(--space-12);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.brandLink {
+  text-decoration: none;
+}
+
+.logoSlot {
+  min-width: var(--zero);
+  min-height: var(--size-42);
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  background: var(--color-transparent);
+  padding: var(--zero);
+}
+
+.logoImage {
+  max-width: var(--size-full);
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+.nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.navLink {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: var(--text-14);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-999);
+  transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+}
+
+.navLink:hover {
+  background: var(--color-nav-hover);
+  color: var(--text);
+}
+
+.phoneSlot {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: var(--weight-700);
+  font-size: var(--text-15);
+  border: var(--border-1) dashed var(--color-accent-border);
+  border-radius: var(--radius-12);
+  padding: var(--space-9) var(--space-12);
+  background: var(--color-accent-surface);
+  color: var(--accent-strong);
+}
+
+@media (--viewport-wide) {
+  .inner {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "logo phone"
+      "nav nav";
+    row-gap: var(--space-10);
+  }
+
+  .brandLink {
+    grid-area: logo;
+  }
+
+  .nav {
+    grid-area: nav;
+    justify-content: flex-start;
+    min-width: var(--zero);
+    overflow-x: auto;
+    padding-bottom: var(--space-2);
+  }
+
+  .phoneSlot {
+    grid-area: phone;
+    justify-self: end;
+    font-size: var(--text-13);
+  }
+}

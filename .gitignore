@@ -27,3 +27,5 @@ apps/cms/.next
 apps/cms/.payload
 apps/cms/node_modules
 apps/cms/dist
+
+apps/storybook/storybook-static/

@@ -1,0 +1,32 @@
+.markdown {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--text);
+}
+
+.markdown > * {
+  margin-block: var(--zero);
+}
+
+.markdown img {
+  max-width: var(--size-full);
+  height: auto;
+}
+
+.markdown > * + * {
+  margin-block-start: var(--space-10);
+}
+
+.markdown ul,
+.markdown ol {
+  margin-block: var(--zero);
+  padding-inline-start: var(--size-1-5-em);
+}
+
+.markdown > * + :is(ul, ol) {
+  margin-block-start: var(--space-4);
+}

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Breadcrumbs from "@4stage/widgets/Breadcrumbs";
 import { notFound } from "next/navigation";
 
 import PageBlocks from "components/PageBlocks";
 import { resolveSeoPage } from "lib/api";
 import { createJsonLd } from "lib/schema";
-
-import styles from "./page.module.css";
 
 function normalizeSiteUrl(url: string): string {
   return url.replace(/\/+$/, "");
@@ -68,24 +66,8 @@ export default async function Page({
   const heading = hero?.type === "hero" ? hero.title : page.meta?.h1 ?? page.meta?.title ?? page.slug;
 
   return (
-    <main className={styles.root}>
-      {page.breadcrumbs && (
-        <nav className={styles.breadcrumbs} aria-label="Хлебные крошки">
-          <ol>
-            <li><Link href="/">Главная</Link></li>
-            {page.breadcrumbs.map((crumb, index) => (
-              <li key={`${index}-${crumb.title}`}>
-                <span aria-hidden="true">/</span>
-                {crumb.href ? <Link href={crumb.href}>{crumb.title}</Link> : crumb.title}
-              </li>
-            ))}
-            <li>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">{heading}</span>
-            </li>
-          </ol>
-        </nav>
-      )}
+    <main>
+      {page.breadcrumbs && <Breadcrumbs items={page.breadcrumbs} currentTitle={heading} />}
       <PageBlocks
         blocks={page.blocks}
         source={page}

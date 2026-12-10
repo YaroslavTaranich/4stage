@@ -1,0 +1,32 @@
+.section {
+  border: var(--border-1) solid var(--line);
+  border-radius: var(--radius-section);
+  padding: var(--section-padding);
+  background: var(--surface);
+}
+
+.title {
+  margin-bottom: var(--space-14);
+  font-size: var(--section-title);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.card {
+  border: var(--border-1) solid var(--color-border-raised);
+  border-radius: var(--radius-12);
+  padding: var(--space-12) var(--space-14);
+  background: var(--surface-soft);
+}
+
+.summary {
+  cursor: pointer;
+  font-weight: var(--weight-600);
+}
+
+.answer {
+  margin-top: var(--space-10);
+}

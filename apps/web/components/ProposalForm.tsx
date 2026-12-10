@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 
-import ConsentCheckbox from "components/ui/ConsentCheckbox";
+import ConsentCheckbox from "@4stage/ui/ConsentCheckbox";
 
 import styles from "./ProposalForm.module.css";
 
