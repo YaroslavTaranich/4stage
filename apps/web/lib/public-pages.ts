@@ -42,8 +42,3 @@ export function resolvePageLink(
     : relationship;
   return pages.find((page) => page.id === id);
 }
-
-export function resolveFallbackPath(pages: PublicPage[], href: string): string | undefined {
-  if (href === "/") return href;
-  return pages.find((page) => page.path === href)?.path;
-}
