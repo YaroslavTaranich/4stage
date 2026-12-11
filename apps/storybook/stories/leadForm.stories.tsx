@@ -33,7 +33,8 @@ export const Rejected: StoryObj<typeof CTAForm> = {
   args: { submitLead: rejectDemoLead },
   async play({ canvasElement }) {
     const canvas = await fillAndSubmit(canvasElement, true);
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("Сервис временно недоступен");
+    await expect(await canvas.findByRole("alert"))
+      .toHaveTextContent(/^Сервис временно недоступен\. Повторите отправку\.$/);
   },
 };
 
