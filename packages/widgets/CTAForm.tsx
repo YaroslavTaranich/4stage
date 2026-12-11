@@ -26,6 +26,18 @@ type CTAFormProps = {
 
 type FieldErrors = Partial<Record<"name" | "phone" | "message" | "date" | "consent", string>>;
 
+async function readLeadError(response: Response): Promise<string> {
+  if (response.headers.get("content-type")?.includes("application/json")) {
+    const body: unknown = await response.json().catch(() => null);
+    if (body && typeof body === "object" && "error" in body && typeof body.error === "string") {
+      return body.error.trim();
+    }
+    return "";
+  }
+
+  return (await response.text().catch(() => "")).trim();
+}
+
 export default function CTAForm({
   page,
   intent,
@@ -150,8 +162,8 @@ export default function CTAForm({
       });
 
       if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        setFormError(text || "Не удалось отправить заявку. Попробуйте позже.");
+        const errorMessage = await readLeadError(res);
+        setFormError(errorMessage || "Не удалось отправить заявку. Попробуйте позже.");
         setStatus("idle");
         return;
       }

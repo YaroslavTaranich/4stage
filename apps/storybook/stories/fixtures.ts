@@ -84,4 +84,4 @@ export const header = {
 
 export const submitDemoLead: typeof fetch = async () => new Response(null, { status: 204 });
 export const rejectDemoLead: typeof fetch = async () =>
-  new Response("Сервис временно недоступен. Повторите отправку.", { status: 503 });
+  Response.json({ ok: false, error: "Сервис временно недоступен. Повторите отправку." }, { status: 500 });
