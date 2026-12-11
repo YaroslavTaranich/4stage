@@ -67,7 +67,7 @@ export default async function Page({
 
   return (
     <main>
-      {page.breadcrumbs && <Breadcrumbs items={page.breadcrumbs} currentTitle={heading} />}
+      {page.breadcrumbs && <Breadcrumbs items={page.breadcrumbs} currentTitle={page.title} />}
       <PageBlocks
         blocks={page.blocks}
         source={page}

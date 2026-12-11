@@ -8,12 +8,13 @@ export default function Services({ block }: { block: {
   description?: string;
   items: { title: string; text: string; image?: { url: string; alt?: string }; href?: string }[];
 } }) {
+  const photoCards = [2, 3].includes(block.items.length) && block.items.every((item) => item.image);
   return (
     <section className={styles.block}>
       <h2 className={styles.blockTitle}>{block.title}</h2>
       {block.description && <p className={styles.lead}>{block.description}</p>}
       {block.items.length > 0 && (
-        <div className={styles.grid}>
+        <div className={photoCards ? `${styles.grid} ${styles.photoCards}` : styles.grid}>
           {block.items.map((item, index) => (
             <article key={`${item.title}-${index}`} className={styles.card}>
               {item.image && (

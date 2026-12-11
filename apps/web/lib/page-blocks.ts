@@ -7,6 +7,7 @@ export type FAQItem = { question: string; answer: string };
 export type HeroBlock = {
   type: "hero";
   title: string;
+  image?: GalleryImage;
   eyebrow?: string;
   description?: string;
   actions: (PageLink & { primary: boolean })[];
@@ -92,6 +93,7 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
         return title ? [{
           type: "hero",
           title,
+          image: mapImage(block.image, baseUrl),
           eyebrow: asText(block.eyebrow),
           description: asText(block.description),
           actions: items(block.actions).flatMap((action) => {

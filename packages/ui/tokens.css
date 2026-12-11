@@ -20,6 +20,9 @@
   --site-phone-mobile-width: 150px;
   --header-menu-offset: -8px;
   --header-menu-icon-offset-up: -6px;
+  --photo-landscape-ratio: 16 / 9;
+  --photo-hero-ratio: 4 / 3;
+  --photo-pair-columns: repeat(2, minmax(0, 1fr));
   --prose-width: 760px;
   --palette-tile-width: 168px;
   --palette-sample-height: 56px;

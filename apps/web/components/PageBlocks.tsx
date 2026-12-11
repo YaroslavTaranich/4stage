@@ -14,11 +14,15 @@ import { formatStartingPrice, signOffer, type ProposalSource } from "lib/proposa
 import styles from "@4stage/widgets/Blocks.module.css";
 
 function renderBlock(
-  block: PageBlock, page: string, primary: boolean, source: ProposalSource,
+  block: PageBlock, page: string, primary: boolean, source: ProposalSource, hasForm: boolean,
 ) {
   switch (block.type) {
-    case "hero":
-      return <Hero block={block} primary={primary} />;
+    case "hero": {
+      const actions = block.actions.map((action) =>
+        hasForm && action.href === source.path ? { ...action, href: "#request" } : action,
+      );
+      return <Hero block={{ ...block, actions }} primary={primary} />;
+    }
 
     case "section":
       return <Section h2={block.h2} markdown={block.markdown} />;
@@ -85,12 +89,13 @@ export default function PageBlocks({
   source: ProposalSource;
 }) {
   const heroIndex = blocks.findIndex((block) => block.type === "hero");
+  const formIndex = blocks.findIndex((block) => block.type === "cta");
   return (
     <div className={styles.stack}>
       {heroIndex === -1 && <Hero block={fallbackHero} primary />}
       {blocks.map((block, index) => (
-        <div key={`${block.type}-${index}`} className={styles.slot}>
-          {renderBlock(block, page, index === heroIndex, source)}
+        <div key={`${block.type}-${index}`} className={styles.slot} id={index === formIndex ? "request" : undefined}>
+          {renderBlock(block, page, index === heroIndex, source, formIndex !== -1)}
         </div>
       ))}
     </div>

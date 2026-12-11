@@ -196,6 +196,7 @@ export interface Page {
   layout?:
     | (
         | {
+            image?: (number | null) | Media;
             eyebrow?: string | null;
             title: string;
             description?: string | null;
@@ -480,6 +481,7 @@ export interface PagesSelect<T extends boolean = true> {
         hero?:
           | T
           | {
+              image?: T;
               eyebrow?: T;
               title?: T;
               description?: T;

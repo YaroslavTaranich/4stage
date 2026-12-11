@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import Hero from "@4stage/widgets/Hero";
 
-import { hero } from "./fixtures";
+import { hero, images } from "./fixtures";
 
 export default {
   title: "Блоки/Первый экран",
@@ -18,3 +18,5 @@ export const SecondaryHeading: StoryObj<typeof Hero> = {
     block: { ...hero, actions: [], title: "Техническое сопровождение мероприятий на открытых и закрытых площадках" },
   },
 };
+
+export const WithPhoto: StoryObj<typeof Hero> = { args: { block: { ...hero, image: images[1] } } };

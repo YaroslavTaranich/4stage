@@ -16,6 +16,36 @@
   box-shadow: var(--shadow-soft);
 }
 
+.photoHero {
+  display: grid;
+  grid-template-columns: var(--photo-pair-columns);
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.heroPhoto {
+  position: relative;
+  aspect-ratio: var(--photo-hero-ratio);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.heroPhoto img {
+  object-fit: cover;
+}
+
+.grid.photoCards:has(> :nth-child(2):last-child) {
+  grid-template-columns: var(--photo-pair-columns);
+}
+
+.grid.photoCards .cardImage {
+  width: var(--size-full);
+  height: auto;
+  aspect-ratio: var(--photo-landscape-ratio);
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+
 .eyebrow {
   display: inline-block;
   margin-bottom: var(--space-14);
@@ -124,7 +154,7 @@
     grid-template-columns: 1fr;
   }
 
-  .grid {
+  .grid, .grid.photoCards:has(> :nth-child(2):last-child), .photoHero {
     grid-template-columns: 1fr;
   }
 

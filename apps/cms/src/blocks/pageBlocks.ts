@@ -53,6 +53,7 @@ const pageBlocks: Block[] = [
     slug: "hero",
     labels: { singular: "Первый экран", plural: "Первые экраны" },
     fields: [
+      { name: "image", label: "Фото первого экрана", type: "upload", relationTo: "media" },
       { name: "eyebrow", label: "Надзаголовок", type: "text" },
       { name: "title", label: "Заголовок", type: "text", required: true },
       { name: "description", label: "Описание", type: "textarea" },
