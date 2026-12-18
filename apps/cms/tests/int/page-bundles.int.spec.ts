@@ -26,7 +26,7 @@ describe("Page bundle catalogue", () => {
 
     await validatePageBundles([
       { blockType: "leadForm", id: "first", bundleId: uuid },
-      { blockType: "leadForm", id: "second", bundleId: uuid },
+      { blockType: "shortCta", id: "second", bundleId: uuid },
       { blockType: "leadForm", id: "third" },
     ], []);
     expect(fetchBundle).toHaveBeenCalledTimes(1);
@@ -41,7 +41,7 @@ describe("Page bundle catalogue", () => {
     vi.stubGlobal("fetch", fetchBundle);
     vi.stubEnv("MAKE_SMETA_URL", "http://localhost:3302");
     vi.stubEnv("FOURSTAGE_INTEGRATION_TOKEN", "test-token");
-    const layout = [{ blockType: "leadForm", id: "first", bundleId: uuid }];
+    const layout = [{ blockType: "shortCta", id: "first", bundleId: uuid }];
 
     await validatePageBundles(layout, layout);
     expect(fetchBundle).not.toHaveBeenCalled();

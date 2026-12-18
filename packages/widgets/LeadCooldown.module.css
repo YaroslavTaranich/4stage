@@ -1,0 +1,26 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-10) var(--space-12);
+  border: var(--border-1) solid var(--color-accent-border);
+  border-radius: var(--radius-control);
+  background: var(--color-accent-surface);
+  color: var(--text);
+  font-size: var(--text-14);
+}
+
+.notice svg {
+  flex: none;
+  width: var(--size-18);
+  height: var(--size-18);
+  color: var(--accent-strong);
+}
+
+.notice strong {
+  margin-inline-start: auto;
+  color: var(--accent-strong);
+  font-size: var(--text-16);
+  font-weight: var(--weight-700);
+  font-variant-numeric: tabular-nums;
+}

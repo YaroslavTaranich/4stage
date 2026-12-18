@@ -14,6 +14,7 @@ const payloadMediaPatterns = Array.from(new Set([
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: process.env.WEB_STANDALONE === "1" ? "standalone" : undefined,
   transpilePackages: ["@4stage/ui", "@4stage/widgets"],
   outputFileTracingRoot: path.join(__dirname, "../.."),
   images: {

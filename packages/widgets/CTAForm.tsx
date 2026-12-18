@@ -10,17 +10,20 @@ import Input from "@4stage/ui/Input";
 import Textarea from "@4stage/ui/Textarea";
 import { formatLeadPhone, parseLeadPhone } from "@4stage/ui/phone";
 
+import LeadCooldown, { useLeadCooldown } from "./LeadCooldown";
+import { postLead, useLeadSession } from "./leadSession";
 import labels from "./labels.json";
 import styles from "./CTAForm.module.css";
 
 type CTAFormProps = {
+  token?: string;
   page: string;
   intent?: string;
   title?: string;
   description?: string;
   buttonLabel?: string;
   expanded?: boolean;
-  submitLead?: typeof fetch;
+  submitLead?: typeof postLead;
   privacyPolicyHref?: string;
 };
 
@@ -45,9 +48,13 @@ export default function CTAForm({
   description,
   buttonLabel = "Оставить заявку",
   expanded = false,
-  submitLead = fetch,
+  token,
+  submitLead = postLead,
   privacyPolicyHref,
 }: CTAFormProps) {
+  useLeadSession(submitLead === postLead);
+  const cooldown = useLeadCooldown(submitLead === postLead);
+  const delivery = useRef<{ fields: string; requestId: string } | null>(null);
   const formId = useId();
   const pendingFocus = useRef<HTMLFormElement | null>(null);
   const heading = title ?? (expanded ? labels.leadForm : labels.shortCta);
@@ -81,10 +88,12 @@ export default function CTAForm({
   }
 
   function clearFieldError(field: keyof FieldErrors) {
-    setFieldErrors((previous) => previous[field] ? { ...previous, [field]: undefined } : previous);
+    setFieldErrors((previous) => (
+      previous[field] ? { ...previous, [field]: undefined } : previous
+    ));
   }
 
-  function onPhoneChange(event: ChangeEvent<HTMLInputElement>) {
+  const onPhoneChange = (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const raw = input.value;
     const formatted = formatLeadPhone(raw);
@@ -109,11 +118,11 @@ export default function CTAForm({
 
     setPhone(formatted);
     if (fieldErrors.phone && parseLeadPhone(formatted).phone) clearFieldError("phone");
-  }
+  };
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status === "submitting") return;
+    if (status === "submitting" || cooldown.seconds) return;
     setFormError(null);
 
     const parsedPhone = parseLeadPhone(phone);
@@ -145,22 +154,33 @@ export default function CTAForm({
         .map((item) => item.trim())
         .filter(Boolean);
 
+      const data = {
+        name: name.trim(),
+        phone: parsedPhone.phone,
+        page,
+        intent: intent ?? "estimate",
+        token,
+        formVariant: expanded ? "extended" : "short",
+        message: message.trim() || undefined,
+        equipment: equipmentList.length ? equipmentList : undefined,
+        date: date || undefined,
+        venue: venue.trim() || undefined,
+        consent,
+      };
+      const fields = JSON.stringify(data);
+      if (delivery.current?.fields !== fields) {
+        delivery.current = { fields, requestId: crypto.randomUUID() };
+      }
       const res = await submitLead("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          phone: parsedPhone.phone,
-          page,
-          intent: intent ?? "estimate",
-          message: message.trim() || undefined,
-          equipment: equipmentList.length ? equipmentList : undefined,
-          date: date || undefined,
-          venue: venue.trim() || undefined,
-          consent,
-        }),
+        body: JSON.stringify({ ...data, requestId: delivery.current.requestId }),
       });
 
+      if (res.status === 429 && cooldown.pause(res)) {
+        setStatus("idle");
+        return;
+      }
       if (!res.ok) {
         const errorMessage = await readLeadError(res);
         setFormError(errorMessage || "Не удалось отправить заявку. Попробуйте позже.");
@@ -168,6 +188,7 @@ export default function CTAForm({
         return;
       }
 
+      delivery.current = null;
       setStatus("success");
       setName("");
       setPhone("");
@@ -296,9 +317,10 @@ export default function CTAForm({
               error={fieldErrors.consent}
             />
 
+            <LeadCooldown seconds={cooldown.seconds} />
             <Button
               type="submit"
-              disabled={status === "submitting"}
+              disabled={status === "submitting" || cooldown.seconds > 0}
             >
               {status === "submitting" ? "Отправляем..." : buttonLabel}
             </Button>

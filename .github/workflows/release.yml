@@ -1,0 +1,156 @@
+name: 4stage release
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: |
+          yarn lint:web
+          yarn lint:cms
+          yarn workspace @4stage/web tsc --noEmit
+          yarn workspace @4stage/cms tsc --noEmit
+          node --test scripts/check-inline-styles.test.cjs
+          yarn check:design
+          bash scripts/test-release.sh
+      - run: bash scripts/test-payload-ci.sh
+      - run: yarn build:web
+      - run: yarn playwright install --with-deps chromium
+      - run: bash scripts/test-leads-ci.sh
+      - name: Audit production dependencies
+        run: |
+          status=0
+          yarn audit --groups dependencies --level critical || status=$?
+          if (( status & 16 )); then exit 1; fi
+          if (( status == 1 || status > 31 )); then
+            echo "::warning::Check Yarn audit output manually (status $status)"
+          fi
+
+  images:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.FIRST_STAGE_PUBLISH == 'true' }}
+      CMS_DOMAIN: ${{ vars.CMS_DOMAIN }}
+    outputs:
+      web: ${{ steps.web.outputs.digest }}
+      cms: ${{ steps.cms.outputs.digest }}
+      migrate: ${{ steps.migrate.outputs.digest }}
+      prefix: ${{ steps.settings.outputs.prefix }}
+      domain: ${{ steps.settings.outputs.domain }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: settings
+        shell: bash
+        run: |
+          if [[ "$PUBLISH" != true ]]; then CMS_DOMAIN=cms.example.com; fi
+          [[ "$CMS_DOMAIN" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]
+          echo "domain=$CMS_DOMAIN" >> "$GITHUB_OUTPUT"
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: env.PUBLISH == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: web
+          platforms: linux/amd64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.settings.outputs.prefix }}-web:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          build-args: PAYLOAD_PUBLIC_URL=https://${{ steps.settings.outputs.domain }}
+          cache-from: type=gha,scope=stage-web
+          cache-to: type=gha,scope=stage-web,mode=max
+      - id: cms
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: cms
+          platforms: linux/amd64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.settings.outputs.prefix }}-cms:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=stage-cms
+          cache-to: type=gha,scope=stage-cms,mode=max
+      - id: migrate
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: cms-source
+          platforms: linux/amd64
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.settings.outputs.prefix }}-migrate:${{ github.sha }}
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=stage-migrate
+          cache-to: type=gha,scope=stage-migrate,mode=max
+
+  deploy:
+    needs: images
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.FIRST_STAGE_PUBLISH == 'true' && vars.FIRST_STAGE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: first-stage-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare pinned release
+        env:
+          PREFIX: ${{ needs.images.outputs.prefix }}
+          WEB: ${{ needs.images.outputs.web }}
+          CMS: ${{ needs.images.outputs.cms }}
+          MIGRATE: ${{ needs.images.outputs.migrate }}
+          DOMAIN: ${{ needs.images.outputs.domain }}
+        run: |
+          for digest in "$WEB" "$CMS" "$MIGRATE"; do
+            [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          done
+          printf '%s\n' "WEB_IMAGE=$PREFIX-web@$WEB" "CMS_IMAGE=$PREFIX-cms@$CMS" \
+            "CMS_MIGRATION_IMAGE=$PREFIX-migrate@$MIGRATE" "BUILD_DOMAIN=$DOMAIN" > release.env
+      - name: Send release to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_PATH: ${{ vars.VPS_PATH || '/opt/first-stage' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq '.sha')" == "$GITHUB_SHA" ]] || {
+            echo "A newer commit is already on master"; exit 1;
+          }
+          bash deploy/upload.sh

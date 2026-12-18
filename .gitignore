@@ -29,3 +29,9 @@ apps/cms/node_modules
 apps/cms/dist
 
 apps/storybook/storybook-static/
+
+# Keep local content archives out of Git
+/docs/content/initial/*.dump
+/docs/content/initial/*.tar.gz
+
+/release.env
