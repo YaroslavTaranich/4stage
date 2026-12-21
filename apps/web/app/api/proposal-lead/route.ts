@@ -1,44 +1,10 @@
-import { makeSmetaToken, verifyOffer } from "lib/proposals";
+import type { NextRequest } from "next/server";
+import { deliver, invalid, readInput, uuid } from "lib/lead-delivery";
+import { verifyOffer } from "lib/proposals";
 
-const uuid = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
-
-function invalid(error = "Проверьте поля заявки и согласие на обработку данных.") {
-  return Response.json({ error }, { status: 400 });
-}
-
-function unavailable() {
-  return Response.json({
-    error: "Не удалось подтвердить приём заявки. Повторите отправку.",
-  }, { status: 503 });
-}
-
-export async function POST(request: Request) {
-  const reader = request.body?.getReader();
-  if (!reader) return invalid();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  let input: Record<string, unknown>;
-  try {
-    // A request stream must be read sequentially.
-    /* eslint-disable no-await-in-loop */
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > 512 * 1024) {
-        await reader.cancel();
-        return Response.json({ error: "Заявка слишком большая." }, { status: 413 });
-      }
-      chunks.push(value);
-    }
-    /* eslint-enable no-await-in-loop */
-    const body: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    if (!body || typeof body !== "object" || Array.isArray(body)) return invalid();
-    input = body as Record<string, unknown>;
-  } catch {
-    return invalid();
-  }
-
+export async function POST(request: NextRequest) {
+  const input = await readInput(request);
+  if (input instanceof Response) return input;
   const { token, requestId, consent, durationDays, guests } = input;
   if (typeof token !== "string" || typeof requestId !== "string" ||
       !uuid.test(requestId) || consent !== true ||
@@ -75,33 +41,15 @@ export async function POST(request: Request) {
     if (!fields.description && !hasRiderDetails) {
       return invalid("Добавьте описание мероприятия, название группы или райдер.");
     }
-    const base = process.env.MAKE_SMETA_URL;
-    if (!base) return unavailable();
-
-    const response = await fetch(new URL("/api/integration/leads", base), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${makeSmetaToken()}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...fields,
-        description: fields.description || fields.performer || "Бэклайн по райдеру",
-        ...offer,
-        requestId,
-        durationDays,
-        guests,
-      }),
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+    return await deliver(request, "leads", {
+      ...fields,
+      description: fields.description || fields.performer || "Бэклайн по райдеру",
+      ...offer,
+      requestId,
+      durationDays,
+      guests,
     });
-    if (response.status === 400) return invalid();
-    if (!response.ok) return unavailable();
-    const result = await response.json();
-    if (!result.estimateId || !result.estimatePath) return unavailable();
-    return Response.json({ ok: true });
   } catch {
-    return unavailable();
+    return Response.json({ error: "Повторите отправку позже." }, { status: 503 });
   }
 }

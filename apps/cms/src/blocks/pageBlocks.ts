@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   ValidationError, type Block, type BlocksField, type Field, type UIField,
 } from "payload";
@@ -26,10 +27,34 @@ const actionFields: Field[] = [
   },
 ];
 
+function isFormReader(headers: Headers) {
+  const key = process.env.FOURSTAGE_INTEGRATION_TOKEN;
+  const proof = headers.get("x-form-reader");
+  if (!key || !proof) return false;
+  const expected = createHmac("sha256", key).update("4stage:read-form:v1").digest();
+  const received = Buffer.from(proof, "base64url");
+  return received.length === expected.length && timingSafeEqual(received, expected);
+}
+
 const formCopy: Field[] = [
   { name: "title", label: "Заголовок", type: "text" },
   { name: "description", label: "Пояснение", type: "textarea" },
   { name: "buttonLabel", label: "Подпись кнопки", type: "text" },
+  {
+    name: "bundleId",
+    label: "ID комплекта",
+    type: "text",
+    access: { read: ({ req }) => Boolean(req.user) || isFormReader(req.headers) },
+    admin: { description: "Вставьте UUID из справочника или оставьте поле пустым." },
+    hooks: {
+      afterRead: [({ value, req }) => (isFormReader(req.headers) ? value ?? "" : value)],
+      beforeValidate: [({ value }) => (
+        typeof value === "string" ? value.trim().toLowerCase() : value
+      )],
+    },
+    validate: (value: string | null | undefined) =>
+      !value?.trim() || bundleUUID.test(value.trim()) || "Укажите UUID комплекта.",
+  },
 ];
 
 const markdownEditor = { Field: "./components/MarkdownField#MarkdownField" };
@@ -144,23 +169,7 @@ const pageBlocks: Block[] = [
   {
     slug: "leadForm",
     labels: { singular: "Подробная форма (CTA)", plural: "Подробные формы (CTA)" },
-    fields: [
-      ...formCopy,
-      {
-        name: "bundleId",
-        label: "ID комплекта",
-        type: "text",
-        access: { read: ({ req }) => Boolean(req.user) },
-        admin: { description: "Вставьте UUID из справочника или оставьте поле пустым." },
-        hooks: {
-          beforeValidate: [({ value }) => (
-            typeof value === "string" ? value.trim().toLowerCase() : value
-          )],
-        },
-        validate: (value: string | null | undefined) =>
-          !value?.trim() || bundleUUID.test(value.trim()) || "Укажите UUID комплекта.",
-      },
-    ],
+    fields: formCopy,
   },
   {
     slug: "shortCta",

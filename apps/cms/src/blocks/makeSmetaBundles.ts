@@ -19,7 +19,7 @@ export function configuredPageBundles(layout: unknown) {
   if (!Array.isArray(layout)) return [];
 
   return layout.flatMap((block, index) => {
-    if (block?.blockType !== "leadForm" || typeof block.bundleId !== "string") return [];
+    if (!["leadForm", "shortCta"].includes(block?.blockType) || typeof block.bundleId !== "string") return [];
     const bundleId = block.bundleId.trim().toLowerCase();
     return bundleId ? [{ id: block.id, bundleId, path: `layout.${index}.bundleId` }] : [];
   });

@@ -23,6 +23,8 @@ export type FormBlock = {
   title?: string;
   description?: string;
   buttonLabel?: string;
+  blockId?: string;
+  bundleId?: string;
   expanded: boolean;
 };
 export type ProposalBlock = {
@@ -131,6 +133,8 @@ export function mapPageBlocks(raw: unknown, baseUrl: string, pages: PublicPage[]
           title,
           description: asText(block.description),
           buttonLabel: asText(block.buttonLabel),
+          blockId: typeof block.bundleId === "string" ? asText(block.id) : undefined,
+          bundleId: asText(block.bundleId),
           expanded: block.blockType === "leadForm",
         }];
 

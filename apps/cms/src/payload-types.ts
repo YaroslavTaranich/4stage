@@ -276,6 +276,10 @@ export interface Page {
             title?: string | null;
             description?: string | null;
             buttonLabel?: string | null;
+            /**
+             * Вставьте UUID из справочника или оставьте поле пустым.
+             */
+            bundleId?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'shortCta';
@@ -558,6 +562,7 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               description?: T;
               buttonLabel?: T;
+              bundleId?: T;
               id?: T;
               blockName?: T;
             };

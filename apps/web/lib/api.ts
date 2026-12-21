@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import "server-only";
 
 import { cache } from "react";
@@ -62,10 +63,13 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
   const baseUrl = getRequiredEnv("PAYLOAD_URL");
   const token = getOptionalEnv("PAYLOAD_API_TOKEN");
   const endpoint = new URL(`/api/pages/${id}?depth=2&draft=false`, baseUrl).toString();
+  const key = process.env.FOURSTAGE_INTEGRATION_TOKEN;
   const raw = await fetchJson(endpoint, {
+    redirect: "error",
     cache: "no-store",
     headers: {
       Accept: "application/json",
+      ...(key ? { "x-form-reader": createHmac("sha256", key).update("4stage:read-form:v1").digest("base64url") } : {}),
       ...(token ? { Authorization: `JWT ${token}` } : {}),
     },
   });
@@ -73,7 +77,7 @@ const getPage = cache(async (id: number): Promise<SEOPage | null> => {
   if (doc?._status !== "published" || doc.slug !== entry.slug) return null;
 
   const seo = asObject(doc.seo);
-  const blocks = mapPageBlocks(doc.layout, baseUrl, pages);
+  const blocks = mapPageBlocks(doc.layout, getOptionalEnv("PAYLOAD_PUBLIC_URL") ?? baseUrl, pages);
 
   return {
     id: entry.id,

@@ -4,3 +4,4 @@ node_modules
 **/build
 apps/cms/src/payload-types.ts
 apps/cms/src/payload-generated-schema.ts
+apps/cms/src/migrations/**

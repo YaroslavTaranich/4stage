@@ -7,6 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(__filename);
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: process.env.CMS_WORKSPACE === "1" ? path.resolve(dirname, "../..") : undefined,
   output: process.env.CMS_STANDALONE === "1" ? "standalone" : undefined,
   images: {
     localPatterns: [
@@ -25,7 +26,7 @@ const nextConfig: NextConfig = {
     return webpackConfig;
   },
   turbopack: {
-    root: path.resolve(dirname),
+    root: process.env.CMS_WORKSPACE === "1" ? path.resolve(dirname, "../..") : dirname,
   },
 };
 
