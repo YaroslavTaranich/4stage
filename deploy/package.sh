@@ -2,11 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-[[ "$version" =~ ^[a-f0-9]{40}-[1-9][0-9]*-[1-9][0-9]*$ ]]
-[[ "$PREFIX" == ghcr.io/yaroslavtaranich/4stage ]]
-[[ "$DOMAIN" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]]
+[[ "$version" =~ ^[a-f0-9]{40}-[1-9][0-9]*-[1-9][0-9]*$ ]] || exit 1
+[[ "$PREFIX" == ghcr.io/yaroslavtaranich/4stage ]] || exit 1
+[[ "$DOMAIN" =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || exit 1
 for digest in "$WEB" "$CMS" "$MIGRATE"; do
-  [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+  [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || exit 1
 done
 
 tmp=$(mktemp -d)
