@@ -5585,4 +5585,4 @@
   },
   "id": "d78289d8-a606-4649-95b8-864b2d1a1772",
   "prevId": "00000000-0000-0000-0000-000000000000"
-}diff --git a/apps/cms/src/scripts/migrate.mjs b/apps/cms/src/scripts/migrate.mjs
+}
