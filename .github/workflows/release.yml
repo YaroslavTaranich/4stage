@@ -39,10 +39,11 @@ jobs:
       - name: Audit production dependencies
         run: |
           status=0
-          yarn audit --groups dependencies --level critical || status=$?
-          if (( status & 16 )); then exit 1; fi
-          if (( status == 1 || status > 31 )); then
-            echo "::warning::Check Yarn audit output manually (status $status)"
+          yarn audit --groups dependencies --level high || status=$?
+          # Yarn Classic returns a severity mask (high = 8, critical = 16).
+          if (( (status & (8 | 16)) || status == 1 || status > 31 )); then
+            echo "::error::High or critical findings, or incomplete audit (status $status)"
+            exit 1
           fi
 
   images:

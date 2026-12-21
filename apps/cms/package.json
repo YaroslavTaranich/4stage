@@ -64,5 +64,16 @@
       "esbuild",
       "unrs-resolver"
     ]
+  },
+  "resolutions": {
+    "**/@lexical/headless/happy-dom": "21.0.4"
+  },
+  "overrides": {
+    "@lexical/headless": {
+      "happy-dom": "21.0.4"
+    },
+    "monaco-editor": {
+      "dompurify": "3.5.0"
+    }
   }
 }

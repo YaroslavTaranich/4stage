@@ -40,5 +40,9 @@
     "postcss": "^8.5.6",
     "postcss-custom-media": "^11",
     "typescript": "^5.9.0"
+  },
+  "resolutions": {
+    "**/@lexical/headless/happy-dom": "21.0.4",
+    "**/next/postcss": "8.5.23"
   }
 }
