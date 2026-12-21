@@ -136,6 +136,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -162,6 +163,7 @@ export interface Media {
         id?: string | null;
       }[]
     | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -276,6 +278,10 @@ export interface Page {
             title?: string | null;
             description?: string | null;
             buttonLabel?: string | null;
+            /**
+             * Вставьте UUID из справочника или оставьте поле пустым.
+             */
+            bundleId?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'shortCta';
@@ -423,6 +429,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -446,6 +453,7 @@ export interface MediaSelect<T extends boolean = true> {
         tag?: T;
         id?: T;
       };
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -558,6 +566,7 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               description?: T;
               buttonLabel?: T;
+              bundleId?: T;
               id?: T;
               blockName?: T;
             };

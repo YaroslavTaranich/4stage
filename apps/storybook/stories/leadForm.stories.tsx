@@ -63,3 +63,15 @@ export const Submitting: StoryObj<typeof CTAForm> = {
     await expect(canvas.getByRole("button", { name: "Отправляем..." })).toBeDisabled();
   },
 };
+
+export const Cooldown: StoryObj<typeof CTAForm> = {
+  name: "Пауза между заявками",
+  args: {
+    submitLead: async () => new Response(null, { status: 429, headers: { "Retry-After": "245" } }),
+  },
+  async play({ canvasElement }) {
+    const canvas = await fillAndSubmit(canvasElement, true);
+    await expect(await canvas.findByRole("timer")).toHaveTextContent(/^4:0/);
+    await expect(canvas.getByRole("button", { name: "Оставить заявку" })).toBeDisabled();
+  },
+};

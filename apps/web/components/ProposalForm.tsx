@@ -2,12 +2,16 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 
+import { postLead, useLeadSession } from "@4stage/widgets/leadSession";
+import LeadCooldown, { useLeadCooldown } from "@4stage/widgets/LeadCooldown";
 import Button from "@4stage/ui/Button";
 import ConsentCheckbox from "@4stage/ui/ConsentCheckbox";
 
 import styles from "./ProposalForm.module.css";
 
 export default function ProposalForm({ token, backline }: { token: string; backline: boolean }) {
+  useLeadSession();
+  const cooldown = useLeadCooldown();
   const consentId = useId();
   const headingId = useId();
   const delivery = useRef<string | null>(null);
@@ -20,7 +24,7 @@ export default function ProposalForm({ token, backline }: { token: string; backl
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending.current) return;
+    if (sending.current || cooldown.seconds) return;
     if (!delivery.current) {
       const values = Object.fromEntries(new FormData(event.currentTarget));
       const hasRiderDetails = ["performer", "description", "rider"].some(
@@ -45,14 +49,19 @@ export default function ProposalForm({ token, backline }: { token: string; backl
     setError("");
 
     try {
-      const response = await fetch("/api/proposal-lead", {
+      const response = await postLead("/api/proposal-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: delivery.current,
       });
+      if (response.status === 429 && cooldown.pause(response)) {
+        if (!retrying) delivery.current = null;
+        return;
+      }
       const result = await response.json();
       if (!response.ok) {
-        const rejected = response.status === 400 || response.status === 413;
+        const rejected = [400, 409, 413].includes(response.status) ||
+          (response.status === 429 && !retrying);
         if (rejected) delivery.current = null;
         setRetrying(!rejected);
         setError(result.error || "Не удалось отправить заявку. Повторите отправку.");
@@ -96,7 +105,12 @@ export default function ProposalForm({ token, backline }: { token: string; backl
               <ConsentCheckbox id={consentId} checked={consent} onChange={setConsent} />
             </div>
           </fieldset>
-          <Button type="submit" className={styles.submit} disabled={pending}>
+          {cooldown.seconds > 0 && (
+            <div className={styles.submit}>
+              <LeadCooldown seconds={cooldown.seconds} />
+            </div>
+          )}
+          <Button type="submit" className={styles.submit} disabled={pending || cooldown.seconds > 0}>
             {pending ? "Отправляем…" : "Отправить заявку"}
           </Button>
           {error && <p role="alert">{error}</p>}

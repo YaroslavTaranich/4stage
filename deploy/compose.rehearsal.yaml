@@ -1,0 +1,31 @@
+# Disposable Docker rehearsal only, never layer onto a live database.
+services:
+  migrate:
+    environment:
+      INITIAL_ADMIN_EMAIL: editor@example.com
+      INITIAL_ADMIN_PASSWORD: ${REHEARSAL_PASSWORD:?required}
+    build:
+      args: { NODE_IMAGE: "${NODE_IMAGE:-node:24-slim}" }
+  cms:
+    build:
+      args: { NODE_IMAGE: "${NODE_IMAGE:-node:24-slim}" }
+  web:
+    build:
+      args: { NODE_IMAGE: "${NODE_IMAGE:-node:24-slim}" }
+  fixture:
+    profiles: [fixture]
+    extends:
+      file: compose.production.yaml
+      service: cms
+    restart: "no"
+    image: ${FIXTURE_IMAGE:?required}
+    build:
+      target: cms-source
+      args: { NODE_IMAGE: "${NODE_IMAGE:-node:24-slim}" }
+    working_dir: /workspace/apps/cms
+    environment:
+      NODE_ENV: production
+      REHEARSAL_PASSWORD: ${REHEARSAL_PASSWORD:?required}
+    volumes:
+      - ./deploy/fixture.mjs:/workspace/apps/cms/fixture.mjs:ro
+    command: ["node", "--import", "tsx", "fixture.mjs"]

@@ -1,3 +1,4 @@
+import { sealForm } from "lib/form-context";
 import CTAForm from "@4stage/widgets/CTAForm";
 import FAQ from "@4stage/widgets/FAQ";
 import Gallery from "@4stage/widgets/Gallery";
@@ -18,9 +19,9 @@ function renderBlock(
 ) {
   switch (block.type) {
     case "hero": {
-      const actions = block.actions.map((action) =>
-        hasForm && action.href === source.path ? { ...action, href: "#request" } : action,
-      );
+      const actions = block.actions.map((action) => (
+        hasForm && action.href === source.path ? { ...action, href: "#request" } : action
+      ));
       return <Hero block={{ ...block, actions }} primary={primary} />;
     }
 
@@ -38,6 +39,7 @@ function renderBlock(
           description={block.description}
           buttonLabel={block.buttonLabel}
           expanded={block.expanded}
+          token={sealForm(source, block)}
         />
       );
 
