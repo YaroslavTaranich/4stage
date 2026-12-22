@@ -49,36 +49,38 @@ b=$sha-2-1
 export broken=$sha-3-1
 for id in "$a" "$b" "$broken" "$sha-4-1"; do make_release "$id"; done
 run "$a"
-[[ $(cat "$root/current") == "$a" ]]
+[[ $(cat "$root/current") == "$a" ]] || exit 1
 echo CMS_DOMAIN=other.example.com > "$root/.env.production"
 reject "$b"
 echo CMS_DOMAIN=cms.example.com > "$root/.env.production"
 touch "$root/badBackup"
 reject "$b"
-[[ $(grep -c ' migrate$' "$root/log") == 1 ]]
+[[ $(grep -c ' migrate$' "$root/log") == 1 ]] || exit 1
 rm "$root/badBackup"
 touch "$root/badMigration"
 reject "$b"
-[[ $(cat "$root/started") == */"$a"/release.env ]]
+[[ $(cat "$root/started") == */"$a"/release.env ]] || exit 1
 rm "$root/badMigration"
 reject "$broken"
-[[ $(cat "$root/current") == "$a" && $(cat "$root/started") == */"$a"/release.env ]]
+[[ $(cat "$root/current") == "$a" && $(cat "$root/started") == */"$a"/release.env ]] || exit 1
 run "$b"
 run "$a" rollback
-[[ $(cat "$root/current") == "$a" ]]
+[[ $(cat "$root/current") == "$a" ]] || exit 1
 touch "$root/newSchema"
 run "$sha-4-1"
 reject "$a" rollback
-[[ $(cat "$root/current") == "$sha-4-1" ]]
-echo "Release tests passed"
+[[ $(cat "$root/current") == "$sha-4-1" ]] || exit 1
 
 export GITHUB_SHA="$sha" GITHUB_RUN_ID=42 GITHUB_RUN_ATTEMPT=1
-export PREFIX=ghcr.io/yaroslavtaranich/4stage DOMAIN=cms.example.com
+export PREFIX=ghcr.io/yaroslavtaranich/4stage DOMAIN=cms.4stage.ru
 export WEB CMS MIGRATE
 WEB=$(printf 'sha256:%064d' 1)
 CMS=$(printf 'sha256:%064d' 2)
 MIGRATE=$(printf 'sha256:%064d' 3)
 if WEB=latest bash deploy/package.sh "$root"; then exit 1; fi
+if DOMAIN=cms.example.com bash deploy/package.sh "$root"; then exit 1; fi
+if CMS=sha256:abcd bash deploy/package.sh "$root"; then exit 1; fi
+if MIGRATE="$WEB"x bash deploy/package.sh "$root"; then exit 1; fi
 bash deploy/package.sh "$root"
 archive="$root/first-stage-$sha-42-1.tar.gz"
 diff -u <(printf '%s\n' compose.production.yaml deploy/guard.sql deploy/nginx.conf \
@@ -86,3 +88,10 @@ diff -u <(printf '%s\n' compose.production.yaml deploy/guard.sql deploy/nginx.co
 diff -u <(printf '%s\n' "WEB_IMAGE=$PREFIX-web@$WEB" "CMS_IMAGE=$PREFIX-cms@$CMS" \
   "CMS_MIGRATION_IMAGE=$PREFIX-migrate@$MIGRATE" "BUILD_DOMAIN=$DOMAIN") \
   <(tar -xOzf "$archive" release.env)
+# Only the generated env file may vary. Compare every other byte with reviewed inputs.
+for file in compose.production.yaml deploy/guard.sql deploy/nginx.conf deploy/release.sh scripts/lead-limit.sql; do
+  tar -xOzf "$archive" "$file" | cmp - "$file"
+done
+printf x >> "$archive"
+if (cd "$root" && sha256sum -c "${archive##*/}.sha256" >/dev/null 2>&1); then exit 1; fi
+echo "Release tests passed"
